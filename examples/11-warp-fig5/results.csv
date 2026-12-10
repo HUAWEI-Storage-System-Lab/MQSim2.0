@@ -1,0 +1,7 @@
+condition,condition_label,M,rhmw,waf,total_generated,total_serviced,total_gc_executions,gc_copies_no_ruh
+A_warp_nofdp,WARP-NoFDP,1,0.75,1.0390625,768,768,15,0
+A_warp_nofdp,WARP-NoFDP,6,3.25,1.7713341346153846,3328,3328,654,0
+B_mixedfdp,MixedFDP,1,0.75,1.0325520833333333,768,768,13,0
+B_mixedfdp,MixedFDP,6,3.25,1.7358774038461537,3328,3328,642,0
+C_fdp,FDP,1,0.75,1.0325520833333333,768,768,13,0
+C_fdp,FDP,6,3.25,1.7211538461538463,3328,3328,633,0

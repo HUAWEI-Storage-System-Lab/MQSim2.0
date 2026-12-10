@@ -1,0 +1,585 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="host">
+      <UniqueIdentifier>{0b8b576f-adba-4dc5-997c-7591a9af68aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Communication">
+      <UniqueIdentifier>{1c8b576f-adba-4dc5-997c-7591a9af68ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="precond">
+      <UniqueIdentifier>{b75f6b7e-50f3-4df7-a039-ec1f2c0aa5b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="sim">
+      <UniqueIdentifier>{bbc361a0-cefd-4eb7-93b0-7b8db96bfa49}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ssd">
+      <UniqueIdentifier>{3a1ff030-cec0-4375-9637-031c13765cb9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="utils">
+      <UniqueIdentifier>{c45ab961-987d-4cd5-9200-853246e0b0b0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="utils\rapidxml">
+      <UniqueIdentifier>{338b4a59-3227-4ff1-be87-2a60c6309aa6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SplitFTL">
+      <UniqueIdentifier>{b24d3604-b5d8-4a41-b006-903d9b190d6b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="NVMChip">
+      <UniqueIdentifier>{2c643acd-a7f1-4d4d-97e0-15a2a0cdd040}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="NVMChip\FlashMemory">
+      <UniqueIdentifier>{183b0812-fdd8-46b0-8357-5e0ae093d444}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="StorageSubsystem">
+      <UniqueIdentifier>{e63655b5-0bfa-46eb-878a-c64f1698b5bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="host\IOFlows">
+      <UniqueIdentifier>{99178a4e-f226-49ba-90f5-8b8bb2cb852a}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\Communication\RDMANetwork.cpp">
+      <Filter>Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Communication\RDMANIC.cpp">
+      <Filter>Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Communication\PCIeLink.cpp">
+      <Filter>Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Communication\PCIeRootComplex.cpp">
+      <Filter>Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Communication\PCIeSwitch.cpp">
+      <Filter>Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utils\CMRRandomGenerator.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utils\RandomGenerator.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utils\StringTools.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utils\XMLWriter.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\Engine.cpp">
+      <Filter>sim</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\EventTree.cpp">
+      <Filter>sim</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utils\LogicalAddressPartitioningUnit.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utils\HelperFunctions.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\AddressMappingUnitBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\AddressMappingUnitHybrid.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\AddressMappingUnitPageLevel.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\DataCacheFlash.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\DataCacheManagerBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\DataCacheManagerFlashAdvanced.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\DataCacheManagerFlashSimple.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\FlashBlockManagerBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\Flash_Transaction_Queue.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\FTL.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\GCAndWLUnitBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\GCAndWLUnitPageLevel.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\HostInterfaceBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\HostInterfaceNVMe.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\HostInterfaceSATA.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVM_Firmware.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVMPHYBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVMPHYONFI.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVMPHYONFINVDDR2.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVMTransactionFlash.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVMTransactionFlashER.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVMTransactionFlashRD.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\NVMTransactionFlashWR.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\ONFIChannelBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\ONFIChannelNVDDR2.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\QueueProbe.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\Stats.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\TSUBase.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\TSUFLIN.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\TSUOutOfOrder.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\TSUPriorityOutOfOrder.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\UserRequest.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\SATAHBA.cpp">
+      <Filter>host</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\FlashBlockManagerMultiStream.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\FlashBlockManagerFDP.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\NVMChip\FlashMemory\FlashChip.cpp">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\NVMChip\FlashMemory\Block.cpp">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\NVMChip\FlashMemory\Die.cpp">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\NVMChip\FlashMemory\PhysicalPageAddress.cpp">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\NVMChip\FlashMemory\Plane.cpp">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SplitFTL\HostFTLBase.cpp">
+      <Filter>SplitFTL</Filter>
+    </ClCompile>
+    <ClCompile Include="src\StorageSubsystem\StorageSubsystem.cpp">
+      <Filter>StorageSubsystem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\StorageSubsystem\StorageSubsystemBuilder.cpp">
+      <Filter>StorageSubsystem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\StorageSubsystem\StorageSubsystemParameterSet.cpp">
+      <Filter>StorageSubsystem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\DeviceParameterSet.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssd\SSDDevice.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\NVMChip\FlashMemory\FlashParameterSet.cpp">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\HostParameterSet.cpp">
+      <Filter>host</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\HostSystem.cpp">
+      <Filter>host</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SplitFTL\DPUHostInterface.cpp">
+      <Filter>SplitFTL</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SplitFTL\HostFTLSimple.cpp">
+      <Filter>SplitFTL</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SplitFTL\DataCache.cpp">
+      <Filter>SplitFTL</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SplitFTL\DeviceManager.cpp">
+      <Filter>SplitFTL</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SplitFTL\DPUParameterSet.cpp">
+      <Filter>SplitFTL</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SplitFTL\DPUDevice.cpp">
+      <Filter>SplitFTL</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ExecutionParameterSet.cpp" />
+    <ClCompile Include="src\host\IOFlows\IOFlowBase.cpp">
+      <Filter>host\IOFlows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\IOFlows\IOFlowSynthetic.cpp">
+      <Filter>host\IOFlows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\IOFlows\IOFlowTraceBased.cpp">
+      <Filter>host\IOFlows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\IOFlows\IOFlowParameterSet.cpp">
+      <Filter>host\IOFlows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\StorageSubsystem\StreamParameterSet.cpp">
+      <Filter>StorageSubsystem</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\Communication\CommunicationDefinitions.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\HostIORequest.h">
+      <Filter>host</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Communication\PCIeLink.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Communication\PCIeMessage.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Communication\PCIeRootComplex.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Communication\PCIeSwitch.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\CMRRandomGenerator.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\RandomGenerator.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\StringTools.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\XMLWriter.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\rapidxml\rapidxml.hpp">
+      <Filter>utils\rapidxml</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\rapidxml\rapidxml_iterators.hpp">
+      <Filter>utils\rapidxml</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\rapidxml\rapidxml_print.hpp">
+      <Filter>utils\rapidxml</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\rapidxml\rapidxml_utils.hpp">
+      <Filter>utils\rapidxml</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\Engine.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\EventTree.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\Sim_Defs.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\SimEvent.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\SimObject.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\SimReporter.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\precond\WorkloadStatistics.h">
+      <Filter>precond</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\DistributionTypes.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\DRAMDelayEstimation.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\LogicalAddressPartitioningUnit.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\WorkloadStatistics.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\HelperFunctions.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\AddressMappingUnitBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\AddressMappingUnitHybrid.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\AddressMappingUnitPageLevel.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\DataCacheFlash.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\DataCacheManagerBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\DataCacheManagerFlashAdvanced.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\DataCacheManagerFlashSimple.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\FlashBlockManagerBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\Flash_Transaction_Queue.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\FTL.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\GCAndWLUnitBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\GCAndWLUnitPageLevel.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\HostInterfaceBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\Host_Interface_Defs.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\HostInterfaceNVMe.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\HostInterfaceSATA.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMChannelBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMPHYBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMPHYONFI.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMPHYONFINVDDR2.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMTransaction.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMTransactionFlash.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMTransactionFlashER.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMTransactionFlashRD.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMTransactionFlashWR.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\ONFIChannelBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\ONFIChannelNVDDR2.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\QueueProbe.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\SSD_Defs.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\Stats.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\TSUBase.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\TSUFLIN.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\TSUOutOfOrder.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\TSUPriorityOutOfOrder.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\UserRequest.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\SATAHBA.h">
+      <Filter>host</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\Host_Interface_NVMe_Priorities.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\FlashBlockManagerMultiStream.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\FlashBlockManagerFDP.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\ConsolePrint.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\FDPPlacementIdentifierType.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\FlashChip.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\NVMMemoryAddress.h">
+      <Filter>NVMChip</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\NVM_Types.h">
+      <Filter>NVMChip</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\NVMChip.h">
+      <Filter>NVMChip</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\Block.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\Die.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\FlashTypes.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\Page.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\PhysicalPageAddress.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\Plane.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\Flash_Command.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\HostFTLBase.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\StorageSubsystem\StorageSubsystem.h">
+      <Filter>StorageSubsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\StorageSubsystem\StorageSubsystemBuilder.h">
+      <Filter>StorageSubsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\StorageSubsystem\StorageSubsystemParameterSet.h">
+      <Filter>StorageSubsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\exec\InputParameters\ParameterSetBase.h">
+      <Filter>sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\DeviceParameterSet.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\SSDDevice.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\NVMChip\FlashMemory\FlashParameterSet.h">
+      <Filter>NVMChip\FlashMemory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\HostParameterSet.h">
+      <Filter>host</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\HostSystem.h">
+      <Filter>host</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\DPUHostInterface.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\HostFTLBase.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\HostFTLSimple.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\DataCacheBase.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\DataCache.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\DeviceManager.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\DPUParameterSet.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SplitFTL\DPUDevice.h">
+      <Filter>SplitFTL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\NVMFirmware.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Communication\RDMANetwork.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Communication\RDMANIC.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Communication\PCIeNode.h">
+      <Filter>Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ExecutionParameterSet.h" />
+    <ClInclude Include="src\host\IOFlows\IOFlowBase.h">
+      <Filter>host\IOFlows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\IOFlows\IOFlowSynthetic.h">
+      <Filter>host\IOFlows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\IOFlows\IOFlowTraceBased.h">
+      <Filter>host\IOFlows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\IOFlows\IOFlowParameterSet.h">
+      <Filter>host\IOFlows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\IOFlows\ASCII_Trace_Definition.h">
+      <Filter>host\IOFlows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\StorageSubsystem\StreamParameterSet.h">
+      <Filter>StorageSubsystem</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<MQSim_IO_Scenarios>
+	<IO_Scenario>
+		<IO_Flow_Parameter_Set_ZNS_Synthetic>
+			<Priority_Class>HIGH</Priority_Class>
+			<Stream_Details>
+				<Device_Level_Data_Caching_Mode>TURNED_OFF</Device_Level_Data_Caching_Mode>
+				<Channel_IDs>0,1</Channel_IDs>
+				<Chip_IDs>0</Chip_IDs>
+				<Die_IDs>0,1</Die_IDs>
+				<Plane_IDs>0,1,2,3</Plane_IDs>
+				<Initial_Occupancy_Percentage>0</Initial_Occupancy_Percentage>
+				<Host_Completion_Check_Mode>INTERRUPT</Host_Completion_Check_Mode>
+				<Host_Completion_Check_Delay>0</Host_Completion_Check_Delay>
+				<Host_Request_Submission_Delay>0</Host_Request_Submission_Delay>
+			</Stream_Details>
+			<Working_Set_Percentage>100</Working_Set_Percentage>
+			<Read_Percentage>0</Read_Percentage>
+			<Address_Alignment_Unit>8</Address_Alignment_Unit>
+			<Generated_Aligned_Addresses>true</Generated_Aligned_Addresses>
+			<Request_Size_Distribution>FIXED</Request_Size_Distribution>
+			<Average_Request_Size>8</Average_Request_Size>
+			<Variance_Request_Size>0</Variance_Request_Size>
+			<Seed>1</Seed>
+			<Synthetic_Generator_Type>QUEUE_DEPTH</Synthetic_Generator_Type>
+			<Average_No_of_Reqs_in_Queue>1</Average_No_of_Reqs_in_Queue>
+			<Intensity>1000</Intensity>
+			<Stop_Time>0</Stop_Time>
+			<Total_Requests_To_Generate>0</Total_Requests_To_Generate>
+			<ZNS_Active_Zones>1</ZNS_Active_Zones>
+			<ZNS_Use_Zone_Append>false</ZNS_Use_Zone_Append>
+			<ZNS_Reset_When_Full>true</ZNS_Reset_When_Full>
+			<ZNS_Starting_Zone_Id>0</ZNS_Starting_Zone_Id>
+			<Zone_Mgmt_Script_Physical_Writes>true</Zone_Mgmt_Script_Physical_Writes>
+			<Zone_Mgmt_Script>
+				<Op><Op_Kind>WRITE</Op_Kind><LBA>0</LBA><Sectors>32768</Sectors></Op>
+				<Op><Op_Kind>ZONE_MGMT_SEND</Op_Kind><Action>RESET</Action><Zone_Slba>0</Zone_Slba></Op>
+				<Op><Op_Kind>WRITE</Op_Kind><LBA>0</LBA><Sectors>32768</Sectors></Op>
+				<Op><Op_Kind>ZONE_MGMT_SEND</Op_Kind><Action>RESET</Action><Zone_Slba>0</Zone_Slba></Op>
+				<Op><Op_Kind>WRITE</Op_Kind><LBA>0</LBA><Sectors>32768</Sectors></Op>
+				<Op><Op_Kind>ZONE_MGMT_SEND</Op_Kind><Action>RESET</Action><Zone_Slba>0</Zone_Slba></Op>
+				<Op><Op_Kind>WRITE</Op_Kind><LBA>0</LBA><Sectors>21576</Sectors></Op>
+			</Zone_Mgmt_Script>
+		</IO_Flow_Parameter_Set_ZNS_Synthetic>
+	</IO_Scenario>
+</MQSim_IO_Scenarios>

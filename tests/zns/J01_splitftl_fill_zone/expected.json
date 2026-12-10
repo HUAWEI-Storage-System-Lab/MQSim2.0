@@ -1,0 +1,11 @@
+{
+  "phase": 11,
+  "should_simulator_succeed": true,
+  "output_xml_attr_at_least": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS/Zone_State_Histogram",
+      "FULL",
+      1
+    ]
+  ]
+}

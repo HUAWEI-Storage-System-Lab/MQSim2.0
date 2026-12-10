@@ -1,0 +1,32 @@
+{
+  "generated": 96,
+  "inputs": {
+    "physical_digest": "4e42c2cc48f65eba",
+    "ssdconfig_sha256": "59d5db43d294cbddb97006e35a576288373ad97db8c87bb7c08f1d11317e16c1",
+    "workload_identity_sha256": "2b640884cbca5df1d614b6cedc5b1085aa532542282224d0f214207456dca231"
+  },
+  "layer_sequence_sha256": "de6a5b2ad85aac585ff8a6423e8df298e062322cf80f8dc5d8a77ad3b2c382b5",
+  "request_lbas_sha256": "350ebc6239c39fb809eb782b2339aed3c3e20ab211599acaa345dcc0fff070b2",
+  "requests": 96,
+  "serviced": 96,
+  "sessions": [
+    {
+      "arrival_time_ns": "1000",
+      "logical_session_id": "0",
+      "prefix_base_lba": "0",
+      "ttft_ns": "2966052"
+    },
+    {
+      "arrival_time_ns": "20001000",
+      "logical_session_id": "1",
+      "prefix_base_lba": "2048",
+      "ttft_ns": "2966052"
+    },
+    {
+      "arrival_time_ns": "40001000",
+      "logical_session_id": "2",
+      "prefix_base_lba": "4096",
+      "ttft_ns": "2966052"
+    }
+  ]
+}

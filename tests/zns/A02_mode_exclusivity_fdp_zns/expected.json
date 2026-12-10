@@ -1,0 +1,7 @@
+{
+  "phase": 1,
+  "should_simulator_succeed": false,
+  "stdout_contains": [
+    "mutually exclusive"
+  ]
+}

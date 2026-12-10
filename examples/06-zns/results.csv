@@ -1,0 +1,4 @@
+config,logical_sectors_written,total_gc_executions,total_gc_page_movement,derived_waf_x1000,device_response_time_write_us,total_zone_resets,total_zones,zones_full,zones_empty,zones_imp_open,issued_userio_program_tr,issued_gc_program_tr,issued_mapping_program_tr,issued_flash_erase_cmd,issued_flash_erase_cmd_single_plane,issued_flash_erase_cmd_multiplane,write_amplification_valid
+conventional_fdp,119880,87,335,1022,45983.308227,,,,,,14985,335,0,87,87,0,true
+conventional_nonfdp,119880,0,0,1000,24729.206682,,,,,,14985,0,0,0,0,0,true
+zns,119880,0,0,1000,,3,64,0,63,1,3747,0,0,12,0,12,true

@@ -1,0 +1,45 @@
+{
+  "batch_width": {
+    "width_1_block_hits": 2,
+    "width_1_ops_generated": 9555,
+    "width_1_read_request_count": "288",
+    "width_1_request_count": 9504,
+    "width_4_block_hits": 0,
+    "width_4_ops_generated": "9412",
+    "width_4_read_request_count": "0",
+    "width_4_request_count": 9360
+  },
+  "block_refs": "73",
+  "blocks_written": "65",
+  "bytes_transferred": "4907335680.000000",
+  "complete_write_first_per_block": "62",
+  "generated": 9360,
+  "gpu_scheduler": {
+    "generated": 31392,
+    "latency_csv_rows": 10,
+    "latency_csv_sha256": "cc3b11a1997a991f47b325d0efd8f9115041bf820ecf41576c94ad5ac8ff5063",
+    "sched_admitted": "10",
+    "sched_passes": "1425",
+    "sched_preemptions": "0",
+    "sched_requests_with_ttft": "10",
+    "sched_requests_without_ttft": "0",
+    "serviced": 31392
+  },
+  "inputs": {
+    "physical_digest": "4e42c2cc48f65eba",
+    "ssdconfig_sha256": "59d5db43d294cbddb97006e35a576288373ad97db8c87bb7c08f1d11317e16c1",
+    "workload_identity_sha256": "5098bda38114be9eadb7807df060f77be00e9885db75b3343ae31f7edf020534"
+  },
+  "limit": 6,
+  "ops_completed": "9360",
+  "ops_generated": "9412",
+  "ops_pending_at_end": "0",
+  "ops_submitted": "9360",
+  "read_request_count": "0",
+  "request_count": "9360",
+  "result_xml_sha256": "32f803c1acf1f442561de7d6cbeb191495f3595a24b24dbc01bbf1a0d7daf12b",
+  "serviced": 9360,
+  "trace_sha256": "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df",
+  "trim_requested": "52",
+  "write_request_count": "9360"
+}

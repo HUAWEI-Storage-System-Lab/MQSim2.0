@@ -1,0 +1,7 @@
+# binary_sha256=add620aece13dc841d3b1b3cfedf64649d813acf4ea3543d3e3720241a5d74a8
+# trace_sha256=b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df
+# ssdconfig_sha256=28b92ecabdd8d1614629b3c1d6ef10a7d8df49f514f87b303f1f2c8c719b2c4c
+limit,requests_replayed,generated,serviced,ops_generated,ops_submitted,ops_completed,ops_pending_at_end,trim_requested,block_refs,block_hits,blocks_written,blocks_evicted,write_request_count,read_request_count,bytes_transferred,complete_write_applied,complete_write_stale,miss_absent,miss_never_completed,miss_unreadable
+5,5,8064,8064,8107,8064,8064,0,43,63,0,56,43,8064,0,4227858432.000000,7776,288,3,2,2
+10,10,30960,30960,31162,30960,30960,0,202,228,0,215,202,30960,0,16231956480.000000,30096,864,7,3,3
+20,20,79776,79776,80317,79776,79776,0,541,579,0,554,541,79776,0,41825599488.000000,77760,2016,15,5,5

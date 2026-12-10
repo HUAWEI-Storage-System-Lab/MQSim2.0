@@ -1,0 +1,11 @@
+{
+  "phase": 2,
+  "should_simulator_succeed": true,
+  "output_xml_attr_at_most": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Issued_Flash_Erase_CMD",
+      0
+    ]
+  ]
+}

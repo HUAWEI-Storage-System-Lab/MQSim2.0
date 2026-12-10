@@ -1,0 +1,21 @@
+{
+  "phase": 1,
+  "should_simulator_succeed": true,
+  "output_xml_attr_equals": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Zone_Capacity_Sectors",
+      "512"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Zone_Size_Sectors",
+      "512"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Total_Zones",
+      "64"
+    ]
+  ]
+}

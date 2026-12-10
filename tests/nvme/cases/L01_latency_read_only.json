@@ -1,0 +1,32 @@
+{
+  "id": "L01_latency_read_only",
+  "description": "Latency split, reads only: 100% reads at queue depth 8. Read split fields must be numeric and positive; write split fields must be the literal N/A, since no write is ever serviced. Validates split read/write latency reporting in the current implementation.",
+  "overrides": {
+    "config": {},
+    "workload": {
+      "Average_No_of_Reqs_in_Queue": 8,
+      "Read_Percentage": 100,
+      "Total_Requests_To_Generate": 2000
+    }
+  },
+  "asserts": {
+    "exit_code": 0,
+    "output_xml_required": true,
+    "stdout_generated_serviced": 2000,
+    "element_equals": {
+      "Request_Count": 2000,
+      "Read_Request_Count": 2000,
+      "Write_Request_Count": 0
+    },
+    "element_numeric_positive": [
+      "Device_Response_Time",
+      "Min_Device_Response_Time",
+      "Device_Response_Time_Read",
+      "End_to_End_Request_Delay_Read"
+    ],
+    "element_is_na": [
+      "Device_Response_Time_Write",
+      "End_to_End_Request_Delay_Write"
+    ]
+  }
+}

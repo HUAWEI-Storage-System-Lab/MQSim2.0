@@ -1,0 +1,186 @@
+{
+  "_comment": "Machine-readable mapping from public `make test*` targets to their underlying test suites. Read by tests/build/run_tests.py. Classification: core = mandatory release-qualification coverage; experimental = KV/MoE AI-workload modeling, excluded from mandatory core qualification per explicit maintainer decision.",
+  "unit": {
+    "classification": "core",
+    "kind": "make",
+    "dir": "tests/unit",
+    "description": "Complete unit-test suite (113 targets): builder/GC-WL binding, physical-config provenance, DPU/JBOF ownership lifecycle, TSU allocation, GC admission safety, and all other whole-tree-linked and compile-only unit tests."
+  },
+  "nvme": {
+    "classification": "core",
+    "kind": "script",
+    "path": "tests/nvme/run_tests.py",
+    "binary_flag": "--binary",
+    "description": "NVMe DMA and latency regression (10 cases): queue addressing, DMA transfer, completion latency."
+  },
+  "zns": {
+    "classification": "core",
+    "kind": "script",
+    "path": "tests/zns/run_tests.py",
+    "binary_env": "MQSIM_BIN",
+    "description": "ZNS regression (26 cases): zone lifecycle, write-pointer admission, global address correctness, SplitFTL zone fill, scripted-physical-write scope boundary."
+  },
+  "digest": {
+    "classification": "core",
+    "kind": "script",
+    "path": "tests/storage/test_t3_physical_config_digest.py",
+    "binary_flag": "--binary",
+    "description": "Physical configuration provenance digest contract (30 assertions): fingerprint equality/sensitivity semantics."
+  },
+  "storage_core": {
+    "classification": "core",
+    "kind": "script_list",
+    "dir": "tests/storage",
+    "binary_flag": "--binary",
+    "description": "All core storage-subsystem regression scripts: FDP multi-producer, DPU/JBOF/SplitFTL, HostFTL/preconditioning, GC admission safety (FIFO/RANDOM-family), queue-fetch validation, ONFI, pSLC, ZNS preconditioning, and the N-/P-/Q-/T-series targeted regressions. Deliberately broader than the historical 588-assertion DPU/JBOF/SplitFTL aggregate -- that aggregate is a named subcategory within this list, not the complete storage inventory. Excludes test_t9c_kv_session_semantics.py (IOFlowKVSession is part of the experimental KV framework) and the two non-harness repro_*.py diagnostic scripts (no PASS/FAIL contract, historical investigation artifacts, not part of the regression contract).",
+    "scripts": [
+      "test_cache_mixed_streams_writeback.py",
+      "test_data_cache_zero_capacity.py",
+      "test_dirty_writeback_watermarks.py",
+      "test_dpu_backend_scaling.py",
+      "test_dpu_core_contention.py",
+      "test_dpu_core_timing_precision.py",
+      "test_dpu_request_flow.py",
+      "test_dpu_shared_engine.py",
+      "test_fdp_multi_producer_barrier_gc_active.py",
+      "test_fdp_multi_producer_gc_mechanism.py",
+      "test_fdp_multi_producer_multiwindow.py",
+      "test_fdp_multi_producer_stage_a.py",
+      "test_fdp_multi_producer_waf_window.py",
+      "test_fdp_no_hint_negative.py",
+      "test_fdp_preconditioning.py",
+      "test_fdp_pslc_multi_ruh_production.py",
+      "test_gc_copies_per_ruh.py",
+      "test_gc_determinism.py",
+      "test_jbof_splitftl_parity.py",
+      "test_jbof_topology.py",
+      "test_n07_simultaneous_arrivals.py",
+      "test_n36_transfer_time_statistic.py",
+      "test_n37_preconditioning_occupancy_source.py",
+      "test_n38_preconditioning_seed_authority.py",
+      "test_n42_physical_layout.py",
+      "test_n44_gc_wl_erase_bookkeeping.py",
+      "test_n45_prepared_oneshot_retry.py",
+      "test_n48_command_suspension.py",
+      "test_n50_gc_barrier_overfull_drain.py",
+      "test_n52_seal_frontier_reclaim_identity.py",
+      "test_n59_mapping_writeback_placement.py",
+      "test_nvme_trim.py",
+      "test_onfi_public_config.py",
+      "test_p5_preconditioning_correctness.py",
+      "test_p6_statistics_provenance.py",
+      "test_p6_terminal_state_enforcement.py",
+      "test_per_request_log.py",
+      "test_preconditioning_contract.py",
+      "test_progress_display_bounds.py",
+      "test_pslc_config_validation.py",
+      "test_pslc_e2e_correctness.py",
+      "test_q07_oneshot_seal_accounting.py",
+      "test_q12_one_shot_program_commands.py",
+      "test_queue_fetch_size.py",
+      "test_sca_dispatch.py",
+      "test_synthetic_read_ratio_seed.py",
+      "test_t1_backend_stream_topology.py",
+      "test_t2_nvme_queue_capacity.py",
+      "test_t3_physical_config_digest.py",
+      "test_t5_pcie_propagation_delay.py",
+      "test_t6_completion_detection_delay.py",
+      "test_t6_dpu_cqe_processing_delay.py",
+      "test_t8_duplicate_parameter_warning.py",
+      "test_t8_field_order_independence.py",
+      "test_t9_capture_replay.py",
+      "test_t9d_execution_provenance.py",
+      "test_unsupported_preconditioning.py",
+      "test_zns_preconditioning.py"
+    ],
+    "known_red": {
+      "test_gc_copies_per_ruh.py": "N-41, historical: 41/42 assertions, documented known limitation, not a new finding."
+    },
+    "resolved_findings": {
+      "test_p5_preconditioning_correctness.py": "RESOLVED: root cause was genuine resource exhaustion, not a production defect (IOFlowKvGen never issues real TRIM commands and its allocator's address-reuse is reserve-gated, so no LPA is overwritten within this replay depth; the FTL's own per-block census confirmed zero garbage existed, so GC correctly found no eligible victim). Fixture corrected (Overprovisioning_Ratio raised for the occ=50 and occ=90 cases only; occupancy semantics, CMT-sharing, mapping and workload size all unchanged) -- both cases now complete 9360/9360. 19/19 assertions pass.",
+      "test_t9d_execution_provenance.py": "RESOLVED: the kvgen/moe cases compared against tests/kv/baselines/kvgen.json's and tests/moe/baselines/moe.json's own stale, deferred-baseline digest field -- an already-accepted provenance-digest-value change, not a defect. Corrected to rely on ex.execute's own semantic check (a non-empty digest binds the result to the run) instead of a literal value sourced from a deferred experimental baseline; neither baseline file was touched. The dedicated negative-control case (a wrong digest is refused) is unchanged and still passes. 35/35 assertions pass.",
+      "test_p6_terminal_state_enforcement.py": "RESOLVED: Caching_Mechanism=ADVANCED is a deliberately retired configuration (docs/CONFIGURATION_REFERENCE.md, src/ssd/DeviceParameterSet.cpp) -- the case's expectation was corrected from 'runs unaffected' to 'explicitly and correctly refused, naming the retirement', preserving the case's negative-control role rather than deleting it. 6/6 assertions pass.",
+      "test_q12_one_shot_program_commands.py": "RESOLVED: the single-vs-multiplane one-shot command split is determined by involvedPlanes (src/ssd/NVMPHYONFINVDDR2.cpp), a transaction-scheduling-dependent property, not a fixed constant -- bounded diagnosis (source-level mechanism + reproducible, deterministic re-measurement) established the pinned 'scratch census' at 30000 requests is a stale historical expectation, not an accounting or execution defect: the counting/execution mechanism itself (total_cmds<txns, zero cross-contamination, all requests serviced) was unaffected throughout. Census re-pinned to the current, verified values; the 4000-request cell (unaffected) is unchanged. 23/23 assertions pass."
+    }
+  },
+  "storage_experimental": {
+    "classification": "experimental",
+    "kind": "script_list",
+    "dir": "tests/storage",
+    "binary_flag": "--binary",
+    "description": "Storage-directory scripts that test the experimental KV framework specifically (IOFlowKVSession placement/concurrency semantics), not shared core infrastructure.",
+    "scripts": [
+      "test_t9c_kv_session_semantics.py"
+    ]
+  },
+  "examples_core": {
+    "classification": "core",
+    "kind": "example_list",
+    "description": "The 12 core research examples: run in isolated scratch copies, never overwriting committed reference output.",
+    "examples": [
+      "01-basic-nvme",
+      "02-nand-technologies",
+      "03-one-shot-programming",
+      "04-pslc",
+      "05-fdp",
+      "06-zns",
+      "07-onfi",
+      "08-splitftl-jbof",
+      "11-warp-fig5",
+      "12-pslc-conventional",
+      "13-warp-fig4",
+      "14-zlfs-fig1"
+    ]
+  },
+  "examples_experimental": {
+    "classification": "experimental",
+    "kind": "example_list",
+    "description": "The 2 experimental AI-workload examples. Retained; smoke-tested only, never part of the mandatory core example target.",
+    "examples": [
+      "09-kv-cache",
+      "10-moe"
+    ]
+  },
+  "kv": {
+    "classification": "experimental",
+    "kind": "script",
+    "path": "tests/kv/run_tests.py",
+    "binary_flag": "--binary",
+    "extra_args": [
+      "--keep"
+    ],
+    "description": "Full KV qualification suite (125 checks). Known outstanding failures: KvGen reused-prefix restore-read invariant, stale kvgen/gpu_scheduler characterization baseline fields. Not refreshed or repaired by this or any prior task per explicit maintainer instruction."
+  },
+  "kv_harness_meta": {
+    "classification": "experimental",
+    "kind": "script_list",
+    "dir": "tests/kv",
+    "binary_flag": "--binary",
+    "description": "Meta-tests of the KV test harness's own execution-validity logic (not simulator functional tests).",
+    "scripts": [
+      "test_fast_gate_execution.py",
+      "test_full_runner_execution.py",
+      "test_input_identity.py"
+    ]
+  },
+  "moe": {
+    "classification": "experimental",
+    "kind": "script",
+    "path": "tests/moe/run_tests.py",
+    "binary_flag": "--binary",
+    "extra_args": [
+      "--keep"
+    ],
+    "description": "Full MoE qualification suite (246 checks). Known outstanding failure: stale two_layers.steps_csv characterization baseline field. Not refreshed or repaired."
+  },
+  "moe_harness_meta": {
+    "classification": "experimental",
+    "kind": "script_list",
+    "dir": "tests/moe",
+    "binary_flag": "--binary",
+    "description": "Meta-test of the MoE test harness's own execution-validity logic (not a simulator functional test).",
+    "scripts": [
+      "test_runner_execution.py"
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "C01_write_completion_coalescing",
+  "description": "Write-completion coalescing behaviour across five configurations of one writes-only workload at queue depth 8. Every variant must service all 2000 writes and report only write-side latency. With coalescing disabled, completions are reported immediately. With a positive delay and a threshold the queue depth can never reach, completions wait for the coalescing timer, so both reported write latencies grow with the configured delay. With a threshold small enough to be reached, the pending batch is flushed on the threshold instead and the latencies stay far below the configured delay. When the minimum in-flight count is set above the highest possible number of outstanding commands, the coalescing path is never entered and the results match the disabled configuration exactly. This case therefore covers timer flushing, threshold flushing, the minimum-in-flight gate, and full request reconciliation; it does NOT establish that a superseded coalescing timer is rejected when it later fires, which is not observable in the simulator output and needs a focused test.",
+  "overrides": {
+    "config": {},
+    "workload": {
+      "Read_Percentage": 0,
+      "Average_No_of_Reqs_in_Queue": 8,
+      "Total_Requests_To_Generate": 2000
+    }
+  },
+  "variants": [
+    {
+      "name": "disabled",
+      "overrides": {
+        "config": {
+          "Write_Completion_Coalescing_Delay": 0,
+          "Write_Completion_Coalescing_Threshold": 0,
+          "Write_Completion_Coalescing_Min_InFlight": 2
+        }
+      }
+    },
+    {
+      "name": "delay_50k",
+      "overrides": {
+        "config": {
+          "Write_Completion_Coalescing_Delay": 50000,
+          "Write_Completion_Coalescing_Threshold": 16,
+          "Write_Completion_Coalescing_Min_InFlight": 2
+        }
+      }
+    },
+    {
+      "name": "delay_200k",
+      "overrides": {
+        "config": {
+          "Write_Completion_Coalescing_Delay": 200000,
+          "Write_Completion_Coalescing_Threshold": 16,
+          "Write_Completion_Coalescing_Min_InFlight": 2
+        }
+      }
+    },
+    {
+      "name": "threshold_flush",
+      "overrides": {
+        "config": {
+          "Write_Completion_Coalescing_Delay": 500000,
+          "Write_Completion_Coalescing_Threshold": 2,
+          "Write_Completion_Coalescing_Min_InFlight": 2
+        }
+      }
+    },
+    {
+      "name": "gate_not_met",
+      "overrides": {
+        "config": {
+          "Write_Completion_Coalescing_Delay": 200000,
+          "Write_Completion_Coalescing_Threshold": 16,
+          "Write_Completion_Coalescing_Min_InFlight": 64
+        }
+      }
+    }
+  ],
+  "asserts": {
+    "exit_code": 0,
+    "output_xml_required": true,
+    "stdout_generated_serviced": 2000,
+    "element_equals": {
+      "Request_Count": 2000,
+      "Read_Request_Count": 0,
+      "Write_Request_Count": 2000
+    },
+    "element_numeric_positive": [
+      "Device_Response_Time",
+      "Min_Device_Response_Time",
+      "Device_Response_Time_Write",
+      "End_to_End_Request_Delay_Write"
+    ],
+    "element_is_na": [
+      "Device_Response_Time_Read",
+      "End_to_End_Request_Delay_Read"
+    ]
+  },
+  "relations": [
+    {
+      "op": "strictly_increasing",
+      "field": "Device_Response_Time_Write",
+      "variants": ["disabled", "delay_50k", "delay_200k"]
+    },
+    {
+      "op": "strictly_increasing",
+      "field": "End_to_End_Request_Delay_Write",
+      "variants": ["disabled", "delay_50k", "delay_200k"]
+    },
+    {
+      "op": "strictly_increasing",
+      "field": "Device_Response_Time_Write",
+      "variants": ["threshold_flush", "delay_50k"]
+    },
+    {
+      "op": "strictly_increasing",
+      "field": "End_to_End_Request_Delay_Write",
+      "variants": ["threshold_flush", "delay_50k"]
+    },
+    {
+      "op": "all_equal",
+      "field": "Device_Response_Time_Write",
+      "variants": ["disabled", "gate_not_met"]
+    },
+    {
+      "op": "all_equal",
+      "field": "End_to_End_Request_Delay_Write",
+      "variants": ["disabled", "gate_not_met"]
+    }
+  ]
+}

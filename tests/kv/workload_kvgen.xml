@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<MQSim_IO_Scenarios>
+	<IO_Scenario>
+		<IO_Flow_Parameter_Set_KvGen>
+		<Priority_Class>HIGH</Priority_Class>
+		<Stream_Details>
+			<Device_Level_Data_Caching_Mode>WRITE_CACHE</Device_Level_Data_Caching_Mode>
+			<Channel_IDs>0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15</Channel_IDs>
+			<Chip_IDs>0,1</Chip_IDs>
+			<Die_IDs>0,1</Die_IDs>
+			<Plane_IDs>0,1,2,3</Plane_IDs>
+			<Initial_Occupancy_Percentage>0</Initial_Occupancy_Percentage>
+			<Host_Completion_Check_Mode>INTERRUPT</Host_Completion_Check_Mode>
+			<Host_Completion_Check_Delay>3000</Host_Completion_Check_Delay>
+			<Host_Request_Submission_Delay>1000</Host_Request_Submission_Delay>
+		</Stream_Details>
+		<FDPReclaimGroupIdentifier>0</FDPReclaimGroupIdentifier>
+		<FDPPlacementHandle>0</FDPPlacementHandle>
+			<Trace>KVGEN_TRACE_PATH</Trace>
+			<Trace_Format>MOONCAKE</Trace_Format>
+			<Block_Tokens>16</Block_Tokens>
+			<Time_Scale>1.0</Time_Scale>
+			<Limit>40</Limit>
+			<Model>qwen3-8b</Model>
+			<Retain_GB>1.0</Retain_GB>
+			<Eviction>LRU</Eviction>
+			<Alloc_Granularity>4096</Alloc_Granularity>
+			<Max_IO_Sectors>1024</Max_IO_Sectors>
+			<Fs_Model>none</Fs_Model>
+			<Gpu_Tier_Tokens>0</Gpu_Tier_Tokens>
+			<Max_Concurrent_Requests>4</Max_Concurrent_Requests>
+			<Latency_Out>kvgen_latency.csv</Latency_Out>
+		</IO_Flow_Parameter_Set_KvGen>
+	</IO_Scenario>
+</MQSim_IO_Scenarios>

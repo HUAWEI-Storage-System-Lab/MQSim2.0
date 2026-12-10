@@ -1,0 +1,23 @@
+{
+  "id": "C04_coalescing_min_inflight_nonzero",
+  "description": "Coalescing is only worthwhile once several commands are outstanding, so the configuration names a minimum in-flight count that must be at least one. A zero minimum would mean coalescing a single isolated completion, delaying it for no benefit. The device must reject it during configuration validation, before any I/O is simulated, and must not write an output file.",
+  "overrides": {
+    "config": {
+      "Write_Completion_Coalescing_Delay": 200000,
+      "Write_Completion_Coalescing_Threshold": 16,
+      "Write_Completion_Coalescing_Min_InFlight": 0
+    },
+    "workload": {
+      "Read_Percentage": 0,
+      "Average_No_of_Reqs_in_Queue": 8,
+      "Total_Requests_To_Generate": 200
+    }
+  },
+  "asserts": {
+    "exit_code": -6,
+    "output_xml_required": false,
+    "stderr_contains": [
+      "Write completion coalescing minimum in-flight count must be non-zero"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+{"request_id": 0, "session_id": 0, "arrival_ns": 0, "input_length": 1, "output_length": 1}
+{"timestamp_ns": 0, "step": 0, "phase": "prefill", "batch_tokens": 1, "request_ids": [0], "layers": [{"layer": 1, "experts": [0, 1, 2, 3]}]}

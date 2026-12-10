@@ -1,0 +1,36 @@
+{
+  "phase": 2,
+  "should_simulator_succeed": true,
+  "output_xml_path_exists": [
+    "MQSim_Results/SSDDevice/SSDDevice.ZNS"
+  ],
+  "output_xml_attr_at_least": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS/Zone_State_Histogram",
+      "IMP_OPEN",
+      1
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Max_Concurrent_Open_Zones_Observed",
+      1
+    ]
+  ],
+  "output_xml_attr_at_most": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Total_GC_Executions",
+      0
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Issued_GC_Flash_Program_Transaction",
+      0
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Sequential_Write_Violations",
+      0
+    ]
+  ]
+}

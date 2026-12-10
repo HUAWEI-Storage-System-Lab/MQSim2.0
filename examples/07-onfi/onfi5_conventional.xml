@@ -1,0 +1,23 @@
+<!--
+ONFI 5.0 NV-LPDDR4 Conventional example.
+
+Verified: this is the exact fragment tests/storage/test_onfi_public_config.py
+(case B) substitutes into the base fixture and runs against the real binary.
+Mode 19 is ONFI 5.0's own ceiling (2400 MT/s) - a mode above 19 is refused
+for this revision (see XML_REFERENCE.md's validation table).
+
+Drop this in place of a plain <Flash_Comm_Protocol>NVDDR2</Flash_Comm_Protocol>
+line inside a Device_Parameter_Set, and remove any <Channel_Transfer_Rate>
+element (ONFI_Timing_Mode is authoritative; a stated rate must match it
+exactly or the run is refused).
+-->
+<Flash_Comm_Protocol>NVLPDDR4</Flash_Comm_Protocol>
+<ONFI_Revision>ONFI_5_0</ONFI_Revision>
+<ONFI_Protocol_Mode>CONVENTIONAL</ONFI_Protocol_Mode>
+<ONFI_Timing_Mode>19</ONFI_Timing_Mode>
+<!-- Optional: address-cycle counts, defaulting to 2 column / 3 row
+     (ONFI 6.0 Sec 6.7.1.19's own reference convention) if omitted. -->
+<!-- <ONFI_Column_Address_Cycles>2</ONFI_Column_Address_Cycles> -->
+<!-- <ONFI_Row_Address_Cycles>3</ONFI_Row_Address_Cycles> -->
+<!-- Optional: override a Conventional timing constant from its spec value. -->
+<!-- <ONFI_Override_t_ADL>450</ONFI_Override_t_ADL> -->

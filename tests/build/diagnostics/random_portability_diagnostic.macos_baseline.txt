@@ -1,0 +1,198 @@
+# Platform/toolchain fingerprint for this baseline
+# OS: Darwin 27.0.0 arm64
+# Compiler: Apple clang version 15.0.0 (clang-1500.3.9.4)
+# _LIBCPP_VERSION: 170006 (17.0.6)
+# Compile command: g++ -std=c++17 -I ../../../src/utils random_portability_diagnostic.cpp ../../../src/utils/CMRRandomGenerator.cpp -o random_diag
+#
+MQSIM-RANDOM-PORTABILITY-DIAGNOSTIC v1
+Compile with: g++ -std=c++17 ... (see this file's own header comment)
+Record the compiler/stdlib used to produce THIS output alongside it --
+this program does not inspect its own toolchain; the caller must.
+
+=== A. Raw std::mt19937_64 outputs (hex) ===
+seed=1: 2245bd5fbb686f68 22eb92502318fa4e 7382d1e77ae6459a 0561d8057935c08e 59d47572ecfc6738 e94ec2d2b9936849 78833635915bd1b4 130d84f91bf14b09
+seed=2: e75297ed09818a4c d9a9135d5afb2f59 c8a87540d6753225 ece194db6cdc2e33 40be4b66aaea7d9c 22c969d4614ee3dd 397b7f175266f459 1982af32f4ea1ee3
+seed=3: 8f0b49b38c72fbab 321d92cc70fc99e7 971a0d4e1af555d3 58aba2016a61be95 8f4ec44f6648b785 5c7e55440a333d64 bcbc073529d9d057 6c33436c343dfee8
+seed=5: ac4dfb46a4859eb6 09dac8667dc13c60 39ac82c8410c3c68 ad09e446bf6820e2 172248d38a1f56f4 18a9e5bdab7504d1 213c40799cc640c3 b0124b8a8923be69
+seed=7: c11f6531eb66d9a7 f30567547a34c162 1e0edcc1206967ce e4546c04d9ff7cf6 242a5f87d0a7dedd 0e1a95d201fdd96c d52039de8d0ea181 e694f6378f1c4446
+seed=99: 6f3e4f2e271c781f fb2ac71adcb7e743 ab8b8bb1ae8e2fdd 23a6d07d960b3386 a4a600393cb68057 7a589b95510423a8 c49411e3ecb53f2d 44aa8f535b8ffc0a
+seed=123: 502de30c867fdc40 8e54a5c70f4ed5eb f03373edf284d53d bc7f9b2252aa767e 31419f13e57d3c2c 31f4b3024ebbf5a4 f37219988ba6cc28 4a5aa143fbe599ce
+seed=-7: 20c4e0295c0b4af4 5930e115356d6659 ea3609025621cc1c c9ac8f707f8760ec e8e38dfdf3162969 46e5933f1da5b74f 2a5ad8e29a7b1f19 39ac5fc4f3508987
+seed=321: 8e4ed833c4a72bf3 001cb3c7d9c46579 bf28e3da7ff9b58d 320d7662cb843416 f045aed5d0a468c1 422e5f72aa295773 5624a798e31b2f71 296cdfdea0417664
+seed=322: e0fb26796af87fc5 25fbeefcb64ee47e 5932ec3ce8f84249 c23c47a8a8793262 5195e23583d06357 b2b3653df8a1965c 136aa0ce04c58a82 2b4961ce768ceb2d
+seed=323: 763118f8caef0f56 ec589e6a25631b5c 33fe3168bfba1a1a 30d75bb120fa3a98 2efe0f362e83f623 57c88c3dd5d898f0 8e6d5afe7c77f2db aa7dc689b5ee45be
+seed=324: c403ede68404949d 4534498ffbe87288 80bbe6df4aae5a36 3af13fc63b69ca23 a80f1e60e8c3d8c9 f9777d0ab4ed1bdd 97c1e7a3bb5efa28 3603fbf3c875ede3
+seed=325: 037deb201b714adb ced75055b31bea28 ccc4b6ecd273bfc4 df19be2973304f45 5c5757a754bc7929 0d5cfff12d90a986 e66917fd95a2d78f 3cf71d9165872e3f
+seed=6533: e8584343fa530d13 05a9b1b3e83618e4 36475484d354bb0d 21de9a7ad92d9978 70db7a3e2bcec9c6 61d996d77112384b af4fe44cdd244706 1ba49659362af44b
+seed=9001: 31e10d3c8c1dafd4 c0a1a5744e38463b a39a4b058f3fb333 78557352aff6484a c559e57a0189497e f2e8065102df737a 635888b11d2fd8cb 721dfc2ed7aa91b1
+
+=== B. CMRRandomGenerator::NextDouble() -- decimal (%.17g, round-trips exactly) and exact bit pattern ===
+seed=1:
+  draw 0: 0.13387664401253274  bits=3fc122deafddb438
+  draw 1: 0.13640703636619725  bits=3fc175c928118c7d
+  draw 2: 0.45121490384453816  bits=3fdce0b479deb991
+  draw 3: 0.021024228416727027  bits=3f95876015e4d702
+  draw 4: 0.35089811378291957  bits=3fd6751d5cbb3f1a
+  draw 5: 0.91135804791117681  bits=3fed29d85a57326d
+  draw 6: 0.4707521324902324  bits=3fde20cd8d6456f4
+  draw 7: 0.074425040071166723  bits=3fb30d84f91bf14b
+seed=2:
+  draw 0: 0.90360402619399427  bits=3fecea52fda13031
+  draw 1: 0.85023613957581001  bits=3feb35226bab5f66
+  draw 2: 0.78382046540214811  bits=3fe9150ea81acea6
+  draw 3: 0.92531710011540791  bits=3fed9c329b6d9b86
+  draw 4: 0.25290366417440596  bits=3fd02f92d9aaba9f
+  draw 5: 0.13588582453786163  bits=3fc164b4ea30a772
+  draw 6: 0.22454065627462311  bits=3fccbdbf8ba9337a
+  draw 7: 0.099650335255241348  bits=3fb982af32f4ea1f
+seed=3:
+  draw 0: 0.55876598962317903  bits=3fe1e16936718e5f
+  draw 1: 0.19576375476116184  bits=3fc90ec966387e4d
+  draw 2: 0.59024127156131578  bits=3fe2e341a9c35eab
+  draw 3: 0.34636890921172547  bits=3fd62ae8805a9870
+  draw 4: 0.55979563654389863  bits=3fe1e9d889ecc917
+  draw 5: 0.36130268965844164  bits=3fd71f9551028ccf
+  draw 6: 0.73724408195435065  bits=3fe79780e6a53b3a
+  draw 7: 0.42265721694661096  bits=3fdb0cd0db0d0f80
+seed=5:
+  draw 0: 0.67306490397142804  bits=3fe589bf68d490b4
+  draw 1: 0.038494610807679082  bits=3fa3b590ccfb8279
+  draw 2: 0.22528855694786015  bits=3fccd6416420861e
+  draw 3: 0.67593218543279976  bits=3fe5a13c88d7ed04
+  draw 4: 0.090366889615436249  bits=3fb72248d38a1f57
+  draw 5: 0.096342428976147046  bits=3fb8a9e5bdab7505
+  draw 6: 0.12982562035610901  bits=3fc09e203cce6320
+  draw 7: 0.68777916080683976  bits=3fe6024971512478
+seed=7:
+  draw 0: 0.75438530415285798  bits=3fe823eca63d6cdb
+  draw 1: 0.94930120289264419  bits=3fee60acea8f4698
+  draw 2: 0.11741428103451812  bits=3fbe0edcc1206968
+  draw 3: 0.89191317671247639  bits=3fec8a8d809b3ff0
+  draw 4: 0.14127156320378684  bits=3fc2152fc3e853ef
+  draw 5: 0.05509315850394305  bits=3fac352ba403fbb3
+  draw 6: 0.8325229805314458  bits=3feaa4073bd1a1d4
+  draw 7: 0.90071047645970836  bits=3fecd29ec6f1e389
+seed=99:
+  draw 0: 0.4345445144345933  bits=3fdbcf93cb89c71e
+  draw 1: 0.98112148671927424  bits=3fef6558e35b96fd
+  draw 2: 0.67009804809509244  bits=3fe571717635d1c6
+  draw 3: 0.13926413599078274  bits=3fc1d3683ecb059a
+  draw 4: 0.64315797231093974  bits=3fe494c0072796d0
+  draw 5: 0.47791454692288987  bits=3fde9626e5544109
+  draw 6: 0.76788436712805197  bits=3fe892823c7d96a8
+  draw 7: 0.26822753701304686  bits=3fd12aa3d4d6e3ff
+seed=123:
+  draw 0: 0.31320017867847078  bits=3fd40b78c3219ff7
+  draw 1: 0.55597911939485856  bits=3fe1ca94b8e1e9db
+  draw 2: 0.93828510817776889  bits=3fee066e7dbe509b
+  draw 3: 0.73632211292230376  bits=3fe78ff3644a554f
+  draw 4: 0.19240755306008323  bits=3fc8a0cf89f2be9e
+  draw 5: 0.19514006429993444  bits=3fc8fa5981275dfb
+  draw 6: 0.95095977758651462  bits=3fee6e43331174da
+  draw 7: 0.29044540319218581  bits=3fd296a850fef966
+seed=-7:
+  draw 0: 0.1280040837264497  bits=3fc0627014ae05a5
+  draw 1: 0.34840208785810989  bits=3fd64c38454d5b5a
+  draw 2: 0.91488701159517594  bits=3fed46c1204ac43a
+  draw 3: 0.78778931137597175  bits=3fe93591ee0ff0ec
+  draw 4: 0.9097222084993396  bits=3fed1c71bfbe62c5
+  draw 5: 0.27694053927338913  bits=3fd1b964cfc7696e
+  draw 6: 0.16544871837912156  bits=3fc52d6c714d3d90
+  draw 7: 0.22528647001610316  bits=3fccd62fe279a845
+seed=321:
+  draw 0: 0.55589057220336413  bits=3fe1c9db067894e5
+  draw 1: 0.00043796185652097242  bits=3f3cb3c7d9c46579
+  draw 2: 0.74671768269033734  bits=3fe7e51c7b4fff37
+  draw 3: 0.19551792060839618  bits=3fc906bb3165c21a
+  draw 4: 0.9385632774361895  bits=3fee08b5daba148d
+  draw 5: 0.25852009343558302  bits=3fd08b97dcaa8a56
+  draw 6: 0.33649680597873721  bits=3fd58929e638c6cc
+  draw 7: 0.16181754288868952  bits=3fc4b66fef5020bb
+seed=322:
+  draw 0: 0.87883224930098613  bits=3fec1f64cf2d5f10
+  draw 1: 0.14837545079927456  bits=3fc2fdf77e5b2772
+  draw 2: 0.3484332703310154  bits=3fd64cbb0f3a3e11
+  draw 3: 0.75873229854230284  bits=3fe84788f5150f26
+  draw 4: 0.31869329267994001  bits=3fd465788d60f419
+  draw 5: 0.69804985774010786  bits=3fe6566ca7bf1433
+  draw 6: 0.075845766351241448  bits=3fb36aa0ce04c58b
+  draw 7: 0.16908847132303934  bits=3fc5a4b0e73b4676
+seed=323:
+  draw 0: 0.46168666910210399  bits=3fdd8c463e32bbc4
+  draw 1: 0.92322721568542609  bits=3fed8b13cd44ac63
+  draw 2: 0.20309742743823059  bits=3fc9ff18b45fdd0d
+  draw 3: 0.1907861049121288  bits=3fc86badd8907d1d
+  draw 4: 0.18356413910670696  bits=3fc77f079b1741fb
+  draw 5: 0.34290386685992968  bits=3fd5f2230f757626
+  draw 6: 0.55635613167802922  bits=3fe1cdab5fcf8efe
+  draw 7: 0.66598168241574129  bits=3fe54fb8d136bdc9
+seed=324:
+  draw 0: 0.76568495633911693  bits=3fe8807dbcd08093
+  draw 1: 0.27032909169420966  bits=3fd14d1263fefa1d
+  draw 2: 0.50286715461214138  bits=3fe0177cdbe955cb
+  draw 3: 0.23024366941118682  bits=3fcd789fe31db4e5
+  draw 4: 0.6564806925387211  bits=3fe501e3cc1d187b
+  draw 5: 0.97447949897189223  bits=3fef2eefa1569da3
+  draw 6: 0.59280250308381344  bits=3fe2f83cf4776bdf
+  draw 7: 0.21099829389319044  bits=3fcb01fdf9e43af7
+seed=325:
+  draw 0: 0.013640113199874166  bits=3f8bef5900db8a57
+  draw 1: 0.80797292797352294  bits=3fe9daea0ab6637d
+  draw 2: 0.79987662584103614  bits=3fe99896dd9a4e78
+  draw 3: 0.87148655425988975  bits=3febe337c52e660a
+  draw 4: 0.36070773921231758  bits=3fd715d5e9d52f1e
+  draw 5: 0.05220031393179405  bits=3faab9ffe25b2153
+  draw 6: 0.90004110280063843  bits=3feccd22ffb2b45b
+  draw 7: 0.23814568328591854  bits=3fce7b8ec8b2c397
+seed=6533:
+  draw 0: 0.90759678277602185  bits=3fed0b08687f4a62
+  draw 1: 0.022120577261567922  bits=3f96a6c6cfa0d864
+  draw 2: 0.21202591173944801  bits=3fcb23aa4269aa5e
+  draw 3: 0.1323029088900313  bits=3fc0ef4d3d6c96cd
+  draw 4: 0.44084896104669291  bits=3fdc36de8f8af3b2
+  draw 5: 0.38222639808470482  bits=3fd87665b5dc448e
+  draw 6: 0.68481280209120243  bits=3fe5e9fc899ba489
+  draw 7: 0.10798015287415891  bits=3fbba49659362af4
+seed=9001:
+  draw 0: 0.19484026649671793  bits=3fc8f0869e460ed8
+  draw 1: 0.75246652688494564  bits=3fe81434ae89c709
+  draw 2: 0.63907307515842038  bits=3fe4734960b1e7f6
+  draw 3: 0.47005387085661099  bits=3fde155cd4abfd92
+  draw 4: 0.77090296009695181  bits=3fe8ab3caf403129
+  draw 5: 0.94885291555226359  bits=3fee5d00ca205bee
+  draw 6: 0.3880696709067587  bits=3fd8d6222c474bf6
+  draw 7: 0.44577003615965283  bits=3fdc877f0bb5eaa4
+
+=== C. Draw-consumption check: NextDouble() vs independently-reconstructed single-draw formula ===
+seed=1: single-draw formula MATCHES for all 8 draws
+seed=2: single-draw formula MATCHES for all 8 draws
+seed=3: single-draw formula MATCHES for all 8 draws
+seed=5: single-draw formula MATCHES for all 8 draws
+seed=7: single-draw formula MATCHES for all 8 draws
+seed=99: single-draw formula MATCHES for all 8 draws
+seed=123: single-draw formula MATCHES for all 8 draws
+seed=-7: single-draw formula MATCHES for all 8 draws
+seed=321: single-draw formula MATCHES for all 8 draws
+seed=322: single-draw formula MATCHES for all 8 draws
+seed=323: single-draw formula MATCHES for all 8 draws
+seed=324: single-draw formula MATCHES for all 8 draws
+seed=325: single-draw formula MATCHES for all 8 draws
+seed=6533: single-draw formula MATCHES for all 8 draws
+seed=9001: single-draw formula MATCHES for all 8 draws
+
+=== D. Advance(K) vs manual engine.discard(K) vs consuming K values one at a time ===
+seed=1: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=2: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=3: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=5: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=7: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=99: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=123: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=-7: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=321: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=322: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=323: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=324: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=325: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=6533: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH
+seed=9001: Advance(17)==discard(17): MATCH;  Advance(17)==17 NextDouble() calls: MATCH

@@ -1,0 +1,24 @@
+{
+  "id": "C03_coalescing_threshold_below_cq",
+  "description": "The number of write completions held back before a flush must stay below the completion queue capacity, otherwise the device could accumulate more pending entries than the queue can ever accept. A threshold equal to the completion queue depth must be rejected during configuration validation, before any I/O is simulated, and must not write an output file.",
+  "overrides": {
+    "config": {
+      "IO_Queue_Depth": 16,
+      "Write_Completion_Coalescing_Delay": 200000,
+      "Write_Completion_Coalescing_Threshold": 16,
+      "Write_Completion_Coalescing_Min_InFlight": 2
+    },
+    "workload": {
+      "Read_Percentage": 0,
+      "Average_No_of_Reqs_in_Queue": 8,
+      "Total_Requests_To_Generate": 200
+    }
+  },
+  "asserts": {
+    "exit_code": -6,
+    "output_xml_required": false,
+    "stderr_contains": [
+      "Write completion coalescing threshold must be smaller than completion queue depth"
+    ]
+  }
+}

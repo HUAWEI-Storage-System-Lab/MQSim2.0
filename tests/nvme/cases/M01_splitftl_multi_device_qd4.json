@@ -1,0 +1,80 @@
+{
+  "id": "M01_splitftl_multi_device_qd4",
+  "description": "SplitFTL with several backend SSDs at queue depth 4, across both backend PCIe topologies. This is the end-to-end regression for the multi-device identity path: with more than one backend device in flight at once, a read completion has to reach the device that issued the read, that device has to pair it with its own outstanding read, each component signal has to reach the instance that registered for it, and a completion has to name a submission queue local to the interface emitting it. Every one of those was wrong before, and each failure mode is visible here as either an abort or a request that is never serviced. Queue depth 4 is load-bearing: at depth 1 only one request per device is outstanding, so none of the association defects can be observed. The single-device variant is the control, showing the same workload shape is unaffected. Full reconciliation - every generated request serviced, and the reported request counts matching - is what proves no completion was lost, duplicated, or attributed to the wrong device.",
+  "overrides": {
+    "config": {
+      "StorageType": "SplitFTLSimple",
+      "NVMeFDPEnabled": "false"
+    },
+    "workload": {
+      "Read_Percentage": 0,
+      "Average_Request_Size": 8,
+      "Address_Alignment_Unit": 8,
+      "Average_No_of_Reqs_in_Queue": 4,
+      "Total_Requests_To_Generate": 240
+    }
+  },
+  "variants": [
+    {
+      "name": "one_device_control",
+      "overrides": {
+        "config": {
+          "SSD_Device_Count": 1,
+          "Backend_PCIe_Topology": "STAR"
+        }
+      }
+    },
+    {
+      "name": "two_devices_star",
+      "overrides": {
+        "config": {
+          "SSD_Device_Count": 2,
+          "Backend_PCIe_Topology": "STAR"
+        }
+      }
+    },
+    {
+      "name": "six_devices_star",
+      "overrides": {
+        "config": {
+          "SSD_Device_Count": 6,
+          "Backend_PCIe_Topology": "STAR"
+        }
+      }
+    },
+    {
+      "name": "six_devices_dedicated",
+      "overrides": {
+        "config": {
+          "SSD_Device_Count": 6,
+          "Backend_PCIe_Topology": "DEDICATED"
+        }
+      }
+    },
+    {
+      "name": "two_devices_star_mixed",
+      "overrides": {
+        "config": {
+          "SSD_Device_Count": 2,
+          "Backend_PCIe_Topology": "STAR"
+        },
+        "workload": {
+          "Read_Percentage": 50
+        }
+      }
+    }
+  ],
+  "asserts": {
+    "exit_code": 0,
+    "output_xml_required": true,
+    "stdout_generated_serviced": 240,
+    "element_equals": {
+      "Request_Count": 240
+    },
+    "element_numeric_positive": [
+      "Device_Response_Time",
+      "Min_Device_Response_Time",
+      "End_to_End_Request_Delay"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+<!--
+ONFI 6.0 SCA (Separate Command Address) example.
+
+Verified: this is the exact fragment test_onfi_public_config.py (case C2)
+and test_sca_dispatch.py (the whole file) run against the real binary. SCA
+is an ONFI 6.0-only addition (ONFI_Revision=ONFI_5_0 + SCA is refused).
+No ONFI_Override_* elements are valid here - see XML_REFERENCE.md §3.
+-->
+<Flash_Comm_Protocol>NVLPDDR4</Flash_Comm_Protocol>
+<ONFI_Revision>ONFI_6_0</ONFI_Revision>
+<ONFI_Protocol_Mode>SCA</ONFI_Protocol_Mode>
+<ONFI_Timing_Mode>21</ONFI_Timing_Mode>
+<!-- Address-cycle counts work identically to Conventional (same two
+     elements, same validation against the configured geometry). Omitted
+     here - both default to the reference convention (2 column, 3 row). -->

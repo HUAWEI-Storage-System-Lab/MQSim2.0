@@ -1,0 +1,32 @@
+{
+  "id": "L03_latency_write_only_qd32",
+  "description": "Latency split, writes only: 0% reads at queue depth 32. Write split fields must be numeric and positive; read split fields must be the literal N/A, since no read is ever serviced. Also exercises deep write concurrency. Note: a writes-only workload does NOT expose the concurrent write-DMA association defect, because no interleaved read clears a shared pending-write pointer; each write merely overwrites it and the wrong buffer is returned silently, which is not observable in the output. Use the mixed-traffic DMA case for that defect.",
+  "overrides": {
+    "config": {},
+    "workload": {
+      "Average_No_of_Reqs_in_Queue": 32,
+      "Read_Percentage": 0,
+      "Total_Requests_To_Generate": 2000
+    }
+  },
+  "asserts": {
+    "exit_code": 0,
+    "output_xml_required": true,
+    "stdout_generated_serviced": 2000,
+    "element_equals": {
+      "Request_Count": 2000,
+      "Read_Request_Count": 0,
+      "Write_Request_Count": 2000
+    },
+    "element_numeric_positive": [
+      "Device_Response_Time",
+      "Min_Device_Response_Time",
+      "Device_Response_Time_Write",
+      "End_to_End_Request_Delay_Write"
+    ],
+    "element_is_na": [
+      "Device_Response_Time_Read",
+      "End_to_End_Request_Delay_Read"
+    ]
+  }
+}

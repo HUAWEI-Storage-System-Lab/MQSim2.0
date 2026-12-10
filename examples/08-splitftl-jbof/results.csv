@@ -1,0 +1,5 @@
+backends,dpu,requests_generated,requests_serviced,iops,device_response_time_us,fragments_queued_for_core
+1,uncapped,4000,4000,33209.915049,1897,0
+1,capped,4000,4000,14268.838479,4449,7003
+4,uncapped,4000,4000,122550.273646,508,0
+4,capped,4000,4000,14268.838479,4449,7003

@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|ARM">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM">
+      <Configuration>Release</Configuration>
+      <Platform>ARM</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\ExecutionParameterSet.cpp" />
+    <ClCompile Include="src\host\HostParameterSet.cpp" />
+    <ClCompile Include="src\host\HostSystem.cpp" />
+    <ClCompile Include="src\host\IOFlows\IOFlowParameterSet.cpp" />
+    <ClCompile Include="src\host\IOFlows\IOFlowBase.cpp" />
+    <ClCompile Include="src\host\IOFlows\IOFlowSynthetic.cpp" />
+    <ClCompile Include="src\host\IOFlows\IOFlowZNS.cpp" />
+    <ClCompile Include="src\host\IOFlows\IOFlowTraceBased.cpp" />
+    <ClCompile Include="src\Communication\RDMANetwork.cpp" />
+    <ClCompile Include="src\Communication\RDMANIC.cpp" />
+    <ClCompile Include="src\Communication\PCIeLink.cpp" />
+    <ClCompile Include="src\Communication\PCIeRootComplex.cpp" />
+    <ClCompile Include="src\Communication\PCIeSwitch.cpp" />
+    <ClCompile Include="src\host\SATAHBA.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\NVMChip\FlashMemory\Block.cpp" />
+    <ClCompile Include="src\NVMChip\FlashMemory\Die.cpp" />
+    <ClCompile Include="src\NVMChip\FlashMemory\FlashParameterSet.cpp" />
+    <ClCompile Include="src\NVMChip\FlashMemory\FlashChip.cpp" />
+    <ClCompile Include="src\NVMChip\FlashMemory\PhysicalPageAddress.cpp" />
+    <ClCompile Include="src\NVMChip\FlashMemory\Plane.cpp" />
+    <ClCompile Include="src\sim\Engine.cpp" />
+    <ClCompile Include="src\sim\EventTree.cpp" />
+    <ClCompile Include="src\SplitFTL\DPUHostInterface.cpp" />
+    <ClCompile Include="src\SplitFTL\HostFTLSimple.cpp" />
+    <ClCompile Include="src\SplitFTL\DataCache.cpp" />
+    <ClCompile Include="src\SplitFTL\DPUParameterSet.cpp" />
+    <ClCompile Include="src\SplitFTL\DeviceManager.cpp" />
+    <ClCompile Include="src\SplitFTL\DPUDevice.cpp" />
+    <ClCompile Include="src\SplitFTL\HostFTLBase.cpp" />
+    <ClCompile Include="src\ssd\AddressMappingUnitBase.cpp" />
+    <ClCompile Include="src\ssd\AddressMappingUnitHybrid.cpp" />
+    <ClCompile Include="src\ssd\AddressMappingUnitPageLevel.cpp" />
+    <ClCompile Include="src\ssd\AddressMappingUnitZNS.cpp" />
+    <ClCompile Include="src\ssd\DataCacheFlash.cpp" />
+    <ClCompile Include="src\ssd\DataCacheManagerBase.cpp" />
+    <ClCompile Include="src\ssd\DataCacheManagerFlashAdvanced.cpp" />
+    <ClCompile Include="src\ssd\DataCacheManagerFlashSimple.cpp" />
+    <ClCompile Include="src\ssd\DeviceParameterSet.cpp" />
+    <ClCompile Include="src\ssd\FlashBlockManagerBase.cpp" />
+    <ClCompile Include="src\ssd\FlashBlockManagerFDP.cpp" />
+    <ClCompile Include="src\ssd\FlashBlockManagerMultiStream.cpp" />
+    <ClCompile Include="src\ssd\FlashBlockManagerZNS.cpp" />
+    <ClCompile Include="src\ssd\Flash_Transaction_Queue.cpp" />
+    <ClCompile Include="src\ssd\FTL.cpp" />
+    <ClCompile Include="src\ssd\GCAndWLUnitBase.cpp" />
+    <ClCompile Include="src\ssd\GCAndWLUnitPageLevel.cpp" />
+    <ClCompile Include="src\ssd\GCAndWLUnitZNS.cpp" />
+    <ClCompile Include="src\ssd\HostInterfaceBase.cpp" />
+    <ClCompile Include="src\ssd\HostInterfaceNVMe.cpp" />
+    <ClCompile Include="src\ssd\HostInterfaceSATA.cpp" />
+    <ClCompile Include="src\ssd\NVM_Firmware.cpp" />
+    <ClCompile Include="src\ssd\NVMPHYBase.cpp" />
+    <ClCompile Include="src\ssd\NVMPHYONFI.cpp" />
+    <ClCompile Include="src\ssd\NVMPHYONFINVDDR2.cpp" />
+    <ClCompile Include="src\ssd\NVMTransactionFlash.cpp" />
+    <ClCompile Include="src\ssd\NVMTransactionFlashER.cpp" />
+    <ClCompile Include="src\ssd\NVMTransactionFlashRD.cpp" />
+    <ClCompile Include="src\ssd\NVMTransactionFlashWR.cpp" />
+    <ClCompile Include="src\ssd\ONFIChannelBase.cpp" />
+    <ClCompile Include="src\ssd\ONFIChannelNVDDR2.cpp" />
+    <ClCompile Include="src\ssd\QueueProbe.cpp" />
+    <ClCompile Include="src\ssd\SSDDevice.cpp" />
+    <ClCompile Include="src\ssd\Stats.cpp" />
+    <ClCompile Include="src\ssd\TSUBase.cpp" />
+    <ClCompile Include="src\ssd\TSUOutOfOrder.cpp" />
+    <ClCompile Include="src\ssd\TSUPriorityOutOfOrder.cpp" />
+    <ClCompile Include="src\ssd\UserRequest.cpp" />
+    <ClCompile Include="src\ssd\ZNSConfig.cpp" />
+    <ClCompile Include="src\ssd\ZoneManager.cpp" />
+    <ClCompile Include="src\StorageSubsystem\StorageSubsystem.cpp" />
+    <ClCompile Include="src\StorageSubsystem\StorageSubsystemBuilder.cpp" />
+    <ClCompile Include="src\StorageSubsystem\StorageSubsystemParameterSet.cpp" />
+    <ClCompile Include="src\StorageSubsystem\StreamParameterSet.cpp" />
+    <ClCompile Include="src\utils\CMRRandomGenerator.cpp" />
+    <ClCompile Include="src\utils\HelperFunctions.cpp" />
+    <ClCompile Include="src\utils\LogicalAddressPartitioningUnit.cpp" />
+    <ClCompile Include="src\utils\RandomGenerator.cpp" />
+    <ClCompile Include="src\utils\StringTools.cpp" />
+    <ClCompile Include="src\utils\XMLWriter.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\ExecutionParameterSet.h" />
+    <ClInclude Include="src\exec\InputParameters\ParameterSetBase.h" />
+    <ClInclude Include="src\host\HostParameterSet.h" />
+    <ClInclude Include="src\host\HostSystem.h" />
+    <ClInclude Include="src\Communication\CommunicationDefinitions.h" />
+    <ClInclude Include="src\host\HostIORequest.h" />
+    <ClInclude Include="src\host\IOFlows\ASCII_Trace_Definition.h" />
+    <ClInclude Include="src\host\IOFlows\IOFlowParameterSet.h" />
+    <ClInclude Include="src\host\IOFlows\IOFlowBase.h" />
+    <ClInclude Include="src\host\IOFlows\IOFlowSynthetic.h" />
+    <ClInclude Include="src\host\IOFlows\IOFlowZNS.h" />
+    <ClInclude Include="src\host\IOFlows\ZnsScriptOp.h" />
+    <ClInclude Include="src\host\IOFlows\IOFlowTraceBased.h" />
+    <ClInclude Include="src\Communication\RDMANetwork.h" />
+    <ClInclude Include="src\Communication\RDMANIC.h" />
+    <ClInclude Include="src\Communication\PCIeNode.h" />
+    <ClInclude Include="src\Communication\PCIeLink.h" />
+    <ClInclude Include="src\Communication\PCIeMessage.h" />
+    <ClInclude Include="src\Communication\PCIeRootComplex.h" />
+    <ClInclude Include="src\Communication\PCIeSwitch.h" />
+    <ClInclude Include="src\host\SATAHBA.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\Block.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\Die.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\FlashParameterSet.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\FlashTypes.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\FlashChip.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\Flash_Command.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\Page.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\PhysicalPageAddress.h" />
+    <ClInclude Include="src\NVMChip\FlashMemory\Plane.h" />
+    <ClInclude Include="src\NVMChip\NVMChip.h" />
+    <ClInclude Include="src\NVMChip\NVMMemoryAddress.h" />
+    <ClInclude Include="src\NVMChip\NVM_Types.h" />
+    <ClInclude Include="src\precond\WorkloadStatistics.h" />
+    <ClInclude Include="src\sim\ConsolePrint.h" />
+    <ClInclude Include="src\sim\Engine.h" />
+    <ClInclude Include="src\sim\EventTree.h" />
+    <ClInclude Include="src\sim\Sim_Defs.h" />
+    <ClInclude Include="src\sim\SimEvent.h" />
+    <ClInclude Include="src\sim\SimObject.h" />
+    <ClInclude Include="src\sim\SimReporter.h" />
+    <ClInclude Include="src\SplitFTL\DPUHostInterface.h" />
+    <ClInclude Include="src\SplitFTL\HostFTLBase.h" />
+    <ClInclude Include="src\SplitFTL\HostFTLSimple.h" />
+    <ClInclude Include="src\SplitFTL\DataCacheBase.h" />
+    <ClInclude Include="src\SplitFTL\DataCache.h" />
+    <ClInclude Include="src\SplitFTL\DeviceManager.h" />
+    <ClInclude Include="src\SplitFTL\DPUParameterSet.h" />
+    <ClInclude Include="src\SplitFTL\DPUDevice.h" />
+    <ClInclude Include="src\SplitFTL\HostFTLBase.h" />
+    <ClInclude Include="src\ssd\AddressMappingUnitBase.h" />
+    <ClInclude Include="src\ssd\AddressMappingUnitHybrid.h" />
+    <ClInclude Include="src\ssd\AddressMappingUnitPageLevel.h" />
+    <ClInclude Include="src\ssd\AddressMappingUnitZNS.h" />
+    <ClInclude Include="src\ssd\DataCacheFlash.h" />
+    <ClInclude Include="src\ssd\DataCacheManagerBase.h" />
+    <ClInclude Include="src\ssd\DataCacheManagerFlashAdvanced.h" />
+    <ClInclude Include="src\ssd\DataCacheManagerFlashSimple.h" />
+    <ClInclude Include="src\ssd\DeviceParameterSet.h" />
+    <ClInclude Include="src\ssd\FDPPlacementIdentifierType.h" />
+    <ClInclude Include="src\ssd\FlashBlockManagerBase.h" />
+    <ClInclude Include="src\ssd\FlashBlockManagerFDP.h" />
+    <ClInclude Include="src\ssd\FlashBlockManagerMultiStream.h" />
+    <ClInclude Include="src\ssd\FlashBlockManagerZNS.h" />
+    <ClInclude Include="src\ssd\Flash_Transaction_Queue.h" />
+    <ClInclude Include="src\ssd\FTL.h" />
+    <ClInclude Include="src\ssd\GCAndWLUnitBase.h" />
+    <ClInclude Include="src\ssd\GCAndWLUnitPageLevel.h" />
+    <ClInclude Include="src\ssd\GCAndWLUnitZNS.h" />
+    <ClInclude Include="src\ssd\HostInterfaceBase.h" />
+    <ClInclude Include="src\ssd\Host_Interface_Defs.h" />
+    <ClInclude Include="src\ssd\HostInterfaceNVMe.h" />
+    <ClInclude Include="src\ssd\Host_Interface_NVMe_Priorities.h" />
+    <ClInclude Include="src\ssd\HostInterfaceSATA.h" />
+    <ClInclude Include="src\ssd\NVMChannelBase.h" />
+    <ClInclude Include="src\ssd\NVMFirmware.h" />
+    <ClInclude Include="src\ssd\NVMPHYBase.h" />
+    <ClInclude Include="src\ssd\NVMPHYONFI.h" />
+    <ClInclude Include="src\ssd\NVMPHYONFINVDDR2.h" />
+    <ClInclude Include="src\ssd\NVMTransaction.h" />
+    <ClInclude Include="src\ssd\NVMTransactionFlash.h" />
+    <ClInclude Include="src\ssd\NVMTransactionFlashER.h" />
+    <ClInclude Include="src\ssd\NVMTransactionFlashRD.h" />
+    <ClInclude Include="src\ssd\NVMTransactionFlashWR.h" />
+    <ClInclude Include="src\ssd\ONFIChannelBase.h" />
+    <ClInclude Include="src\ssd\ONFIChannelNVDDR2.h" />
+    <ClInclude Include="src\ssd\QueueProbe.h" />
+    <ClInclude Include="src\ssd\SSDDevice.h" />
+    <ClInclude Include="src\ssd\SSD_Defs.h" />
+    <ClInclude Include="src\ssd\Stats.h" />
+    <ClInclude Include="src\ssd\TSUBase.h" />
+    <ClInclude Include="src\ssd\TSUOutOfOrder.h" />
+    <ClInclude Include="src\ssd\TSUPriorityOutOfOrder.h" />
+    <ClInclude Include="src\ssd\UserRequest.h" />
+    <ClInclude Include="src\ssd\ZNSConfig.h" />
+    <ClInclude Include="src\ssd\ZoneManager.h" />
+    <ClInclude Include="src\ssd\ZoneState.h" />
+    <ClInclude Include="src\StorageSubsystem\StorageSubsystem.h" />
+    <ClInclude Include="src\StorageSubsystem\StorageSubsystemBuilder.h" />
+    <ClInclude Include="src\StorageSubsystem\StorageSubsystemParameterSet.h" />
+    <ClInclude Include="src\StorageSubsystem\StreamParameterSet.h" />
+    <ClInclude Include="src\utils\CMRRandomGenerator.h" />
+    <ClInclude Include="src\utils\DRAMDelayEstimation.h" />
+    <ClInclude Include="src\utils\DistributionTypes.h" />
+    <ClInclude Include="src\utils\HelperFunctions.h" />
+    <ClInclude Include="src\utils\LogicalAddressPartitioningUnit.h" />
+    <ClInclude Include="src\utils\RandomGenerator.h" />
+    <ClInclude Include="src\utils\rapidxml\rapidxml.hpp" />
+    <ClInclude Include="src\utils\rapidxml\rapidxml_iterators.hpp" />
+    <ClInclude Include="src\utils\rapidxml\rapidxml_print.hpp" />
+    <ClInclude Include="src\utils\rapidxml\rapidxml_utils.hpp" />
+    <ClInclude Include="src\utils\StringTools.h" />
+    <ClInclude Include="src\utils\WorkloadStatistics.h" />
+    <ClInclude Include="src\utils\XMLWriter.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{DF6B928B-78A2-4285-BFF8-8136B4AEDB6A}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>MQSimvisualStudio</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>MQSim</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)\</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

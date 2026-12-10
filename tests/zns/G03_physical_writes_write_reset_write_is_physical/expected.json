@@ -1,0 +1,23 @@
+{
+  "should_simulator_succeed": true,
+  "stdout_contains": [
+    "total requests generated: 0 total requests serviced:2"
+  ],
+  "output_xml_attr_equals": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Issued_UserIO_Flash_Program_Transaction",
+      "2"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Total_Zone_Resets",
+      "1"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Sequential_Write_Violations",
+      "0"
+    ]
+  ]
+}

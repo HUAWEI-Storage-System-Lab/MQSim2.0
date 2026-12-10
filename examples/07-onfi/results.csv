@@ -1,0 +1,9 @@
+geometry,mode,queue_depth,requests_generated,requests_serviced,device_response_time_us
+4lun,sca,1,2000,2000,37
+4lun,sca,32,2000,2000,55
+4lun,conventional,1,2000,2000,37
+4lun,conventional,32,2000,2000,55
+1lun,sca,1,2000,2000,37
+1lun,sca,32,2000,2000,72
+1lun,conventional,1,2000,2000,37
+1lun,conventional,32,2000,2000,72

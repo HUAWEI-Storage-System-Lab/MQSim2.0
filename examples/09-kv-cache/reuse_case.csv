@@ -1,0 +1,5 @@
+# binary_sha256=add620aece13dc841d3b1b3cfedf64649d813acf4ea3543d3e3720241a5d74a8
+# trace_sha256=b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df
+# ssdconfig_sha256=28b92ecabdd8d1614629b3c1d6ef10a7d8df49f514f87b303f1f2c8c719b2c4c
+limit,retain_gb,immediate_visibility,generated,serviced,block_refs,block_hits,blocks_written,blocks_evicted,read_request_count,miss_absent,miss_never_completed,miss_unreadable,complete_write_applied,complete_write_stale
+11,64.0,true,35136,35136,255,10,234,0,1440,11,0,0,0,0

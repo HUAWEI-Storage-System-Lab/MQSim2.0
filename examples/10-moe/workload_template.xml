@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<MQSim_IO_Scenarios>
+	<IO_Scenario>
+		<IO_Flow_Parameter_Set_Moe>
+		<Priority_Class>HIGH</Priority_Class>
+		<Stream_Details>
+			<Device_Level_Data_Caching_Mode>WRITE_CACHE</Device_Level_Data_Caching_Mode>
+			<Channel_IDs>0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15</Channel_IDs>
+			<Chip_IDs>0,1</Chip_IDs>
+			<Die_IDs>0,1</Die_IDs>
+			<Plane_IDs>0,1,2,3</Plane_IDs>
+			<Initial_Occupancy_Percentage>0</Initial_Occupancy_Percentage>
+			<Host_Completion_Check_Mode>INTERRUPT</Host_Completion_Check_Mode>
+			<Host_Completion_Check_Delay>3000</Host_Completion_Check_Delay>
+			<Host_Request_Submission_Delay>1000</Host_Request_Submission_Delay>
+		</Stream_Details>
+		<FDPReclaimGroupIdentifier>0</FDPReclaimGroupIdentifier>
+		<FDPPlacementHandle>0</FDPPlacementHandle>
+			<Trace>../../tests/kvgen/measured/routing/gate-capture.routing.jsonl</Trace>
+			<Model>dsv2-lite</Model>
+			<Limit>0</Limit>
+			<Gpu_Cache_Experts>__CAP__</Gpu_Cache_Experts>
+			<Gpu_Cache_Per_Layer>false</Gpu_Cache_Per_Layer>
+			<Host_Cache_Experts>0</Host_Cache_Experts>
+			<Gpu_Policy>LRU</Gpu_Policy>
+			<Max_IO_Sectors>33792</Max_IO_Sectors>
+			<Alloc_Granularity>4096</Alloc_Granularity>
+			<Xfer_KiB>1024</Xfer_KiB>
+			<Placement>LAYER_MAJOR</Placement>
+			<Fs_Model>none</Fs_Model>
+			<Regions>1</Regions>
+			<Hot_Fraction>0.1</Hot_Fraction>
+			<Ssd_Count>1</Ssd_Count>
+			<Layer_Compute_us>1112.0</Layer_Compute_us>
+			<Host_Per_Expert_us>533.0</Host_Per_Expert_us>
+			<Lookahead_Layers>0</Lookahead_Layers>
+			<Max_Inflight_Experts>1</Max_Inflight_Experts>
+			<Steps_Out>steps.csv</Steps_Out>
+			<Fetches_Out></Fetches_Out>
+		</IO_Flow_Parameter_Set_Moe>
+	</IO_Scenario>
+</MQSim_IO_Scenarios>

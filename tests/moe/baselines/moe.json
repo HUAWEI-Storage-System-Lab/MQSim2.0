@@ -1,0 +1,103 @@
+{
+  "concurrency": {
+    "ssds1_inflight1": {
+      "bytes": "69206016.000000",
+      "commands": "528",
+      "fetches": "4"
+    },
+    "ssds1_inflight4": {
+      "bytes": "69206016.000000",
+      "commands": "528",
+      "fetches": "4"
+    },
+    "ssds4_inflight1": {
+      "bytes": "69206016.000000",
+      "commands": "528",
+      "fetches": "4"
+    },
+    "ssds4_inflight4": {
+      "bytes": "69206016.000000",
+      "commands": "528",
+      "fetches": "4"
+    }
+  },
+  "inputs": {
+    "case_trace": {
+      "concurrency": "moe_concurrency.jsonl",
+      "lru": "moe_lru.jsonl",
+      "splitting": "moe_tiny.jsonl",
+      "tiny": "moe_tiny.jsonl",
+      "two_layers": "moe_two_layers.jsonl"
+    },
+    "physical_digest": "4e42c2cc48f65eba",
+    "ssdconfig_sha256": "59d5db43d294cbddb97006e35a576288373ad97db8c87bb7c08f1d11317e16c1",
+    "trace_sha256": {
+      "moe_concurrency.jsonl": "3f7381bf2fe66b2298ffb920ac08ada34ad8d7a3312afb7e5b1a1d770f7030f1",
+      "moe_lru.jsonl": "aad6e0fe8609518e553f796ca4819465cdbbc5d311d77e781d06a180c7447b0b",
+      "moe_tiny.jsonl": "aad6e0fe8609518e553f796ca4819465cdbbc5d311d77e781d06a180c7447b0b",
+      "moe_two_layers.jsonl": "032893e48d284f7ca7e1a3b7c14db5c868bdd982147a8cb7cada9a031004074e"
+    },
+    "workload_identity_sha256": {
+      "concurrency.ssds1_inflight1": "86dac54c07c7087d10ae26828549210454037d26c9aad53cec8dfd1506104a15",
+      "concurrency.ssds1_inflight4": "e048f70ca29920fa5cfe11c884e3083ae1b99e45f3e419c96cb00faa3eb9f37b",
+      "concurrency.ssds4_inflight1": "e3265773bb3cca0fbc1ebcaf16670b570780bbdfcfebca0a7a2f7d3f2551b60f",
+      "concurrency.ssds4_inflight4": "f4f1d0199163ce93c8945dec1f4de37c71e73261418212681af17636834450f3",
+      "lru": "841daec1c5efffbc516d9fe1c5cf3e0f861f8305dedc1eee4ca294553ee1988e",
+      "splitting.xfer1024_maxio33792": "9fea8328dad39245249bde0c5966cc8d1175d178b9040ae992437ad69a928fbc",
+      "splitting.xfer1024_maxio512": "7abf7df2d7c1891e1594fae8a29f8627d32c4ba407c35fe80af02778ab23c9e1",
+      "splitting.xfer256_maxio33792": "60167a04314816b2aaeed94a3ea0dadd58f07f80bd9bc8098fe4876bfa9a44c3",
+      "tiny": "9fea8328dad39245249bde0c5966cc8d1175d178b9040ae992437ad69a928fbc",
+      "two_layers": "f25c35364db307a41b28aabd02f18be96680eb031f67f2ae1adaa84d52211803"
+    }
+  },
+  "lru": {
+    "Bytes_Transferred": "207618048.000000",
+    "Device_Commands_Submitted": "204",
+    "Expert_Fetches": "12",
+    "GPU_Evictions": "8",
+    "GPU_Hits": "0",
+    "SSD_Loads": "12"
+  },
+  "splitting": {
+    "xfer1024_maxio33792": {
+      "bytes": "103809024.000000",
+      "commands": "102"
+    },
+    "xfer1024_maxio512": {
+      "bytes": "103809024.000000",
+      "commands": "396"
+    },
+    "xfer256_maxio33792": {
+      "bytes": "103809024.000000",
+      "commands": "396"
+    }
+  },
+  "tiny": {
+    "Bytes_Transferred": "103809024.000000",
+    "Commands_Generated": "102",
+    "Commands_Outstanding_At_End": "0",
+    "Commands_Pending_At_End": "0",
+    "Device_Commands_Completed": "102",
+    "Device_Commands_Submitted": "102",
+    "Engine_Device_Reads": "102",
+    "Engine_Read_Bytes": "103809024",
+    "Expert_Demands": "12",
+    "Expert_Fetches": "6",
+    "Fetches_Generated": "6",
+    "GPU_Evictions": "0",
+    "GPU_Hits": "6",
+    "Layer_Demands": "2",
+    "Read_Request_Count": "102",
+    "Request_Count": "102",
+    "SSD_Loads": "6",
+    "Steps_Executed": "2",
+    "Write_Request_Count": "0"
+  },
+  "two_layers": {
+    "bytes": "207618048.000000",
+    "commands": "204",
+    "fetch_count": 12,
+    "fetch_identity_sha256": "fe63e8a854c5c01cc4ccd8891711acc2ebfb98e834ca9eca593b963f2983db28",
+    "steps_csv_sha256": "636096211a6eaeb7d3c4c8c43f0d7b62f8cbdaccaf500bb379ec3ae87ab7a8fa"
+  }
+}

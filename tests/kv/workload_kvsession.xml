@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<MQSim_IO_Scenarios>
+	<IO_Scenario>
+		<IO_Flow_Parameter_Set_KV_Session>
+		<Priority_Class>HIGH</Priority_Class>
+		<Stream_Details>
+			<Device_Level_Data_Caching_Mode>WRITE_CACHE</Device_Level_Data_Caching_Mode>
+			<Channel_IDs>0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15</Channel_IDs>
+			<Chip_IDs>0,1</Chip_IDs>
+			<Die_IDs>0,1</Die_IDs>
+			<Plane_IDs>0,1,2,3</Plane_IDs>
+			<Initial_Occupancy_Percentage>0</Initial_Occupancy_Percentage>
+			<Host_Completion_Check_Mode>INTERRUPT</Host_Completion_Check_Mode>
+			<Host_Completion_Check_Delay>3000</Host_Completion_Check_Delay>
+			<Host_Request_Submission_Delay>1000</Host_Request_Submission_Delay>
+		</Stream_Details>
+		<FDPReclaimGroupIdentifier>0</FDPReclaimGroupIdentifier>
+		<FDPPlacementHandle>0</FDPPlacementHandle>
+			<Session_Slot_Index>0</Session_Slot_Index>
+			<Active_Session_Slots>1</Active_Session_Slots>
+			<Layers_Per_Session>4</Layers_Per_Session>
+			<Requests_Per_Layer>8</Requests_Per_Layer>
+			<Request_Size_Sectors>64</Request_Size_Sectors>
+			<Max_Outstanding_Requests>4</Max_Outstanding_Requests>
+			<Compute_Interval_Nano_Sec>100000</Compute_Interval_Nano_Sec>
+			<First_Wave_Start_Nano_Sec>1000</First_Wave_Start_Nano_Sec>
+			<Wave_Interval_Nano_Sec>20000000</Wave_Interval_Nano_Sec>
+			<Wave_Count>3</Wave_Count>
+			<Address_Layout_Seed>0</Address_Layout_Seed>
+			<Record_Path_Prefix>kvsession</Record_Path_Prefix>
+		</IO_Flow_Parameter_Set_KV_Session>
+	</IO_Scenario>
+</MQSim_IO_Scenarios>

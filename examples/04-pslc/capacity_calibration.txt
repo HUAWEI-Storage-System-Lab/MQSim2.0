@@ -1,0 +1,7 @@
+# Capacity calibration (see README for interpretation)
+# pSLC-on config: Overprovisioning_Ratio=0.30 (required for pSLC feasibility on this geometry)
+pslc_on.Resolved_Blocks_Per_Plane=7
+pslc_on.Host_Visible_Capacity_Pages=42112
+pslc_on.Usable_Logical_Page_Capacity=22938
+# pSLC-off config: Overprovisioning_Ratio=0.30 (matched to pSLC-on's own ratio)
+pslc_off.Usable_Logical_Page_Capacity=22938

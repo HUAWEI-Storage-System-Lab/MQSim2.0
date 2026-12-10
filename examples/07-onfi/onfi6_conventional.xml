@@ -1,0 +1,25 @@
+<!--
+ONFI 6.0 NV-LPDDR4 Conventional example.
+
+Verified: this is the exact fragment test_onfi_public_config.py (case C)
+substitutes and runs against the real binary (with the address-cycle
+override below additionally re-verified against the real binary while
+writing this document - see TEST_AND_VALIDATION_GUIDE.md). Mode 21
+(3200 MT/s) is a mid-range ONFI 6.0 speed bin; ONFI 6.0 extends the same
+mode table to 26 (4800 MT/s), which ONFI 5.0 does not reach.
+-->
+<Flash_Comm_Protocol>NVLPDDR4</Flash_Comm_Protocol>
+<ONFI_Revision>ONFI_6_0</ONFI_Revision>
+<ONFI_Protocol_Mode>CONVENTIONAL</ONFI_Protocol_Mode>
+<ONFI_Timing_Mode>21</ONFI_Timing_Mode>
+<!-- A device whose Parameter Page reports 3 column-address cycles (wider
+     than the 2-byte reference default) - legal as long as it can still
+     address the configured geometry (see
+     TIMING_MODES_AND_ADDRESS_CYCLES.md: column cycles must cover the
+     configured Page_Capacity, row cycles must cover
+     Die_No_Per_Chip*Plane_No_Per_Die*Block_No_Per_Plane*Page_No_Per_Block -
+     2 row cycles is NOT enough for most realistic geometries, which is why
+     this example only widens the column count). Resolves to 8 Read/Program
+     packets (2+3+3), not the reference default's 7 (2+2+3). -->
+<ONFI_Column_Address_Cycles>3</ONFI_Column_Address_Cycles>
+<ONFI_Row_Address_Cycles>3</ONFI_Row_Address_Cycles>

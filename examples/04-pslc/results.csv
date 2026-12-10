@@ -1,0 +1,5 @@
+config,workload,requests_generated,requests_serviced,device_response_time_write_us,iops_write,lifetime_seconds,workload_window_seconds,device_response_time_us,iops_workload_window,implied_concurrency,total_gc_executions,pslc_host_writes,pslc_native_bypass_writes,pslc_max_occupancy_percent,foldback_victims,foldback_pages_read,foldback_pages_written,pslc_blocks_reclaimed,pslc_erase_count
+pslc_on,burst,1200,1200,2731.607983,115.145672,5.106575,0.107223,2818,11191.669160,31.54,0,588,0,67,0,0,0,0,0
+pslc_on,sustained,30000,30000,16333.410264,722.533967,20.739509,15.739191,16785,1906.070005,31.99,0,14983,2,80,898,10983,10983,898,898
+pslc_off,burst,1200,1200,2007.793861,115.078012,5.109577,0.078947,2081,15200.074014,31.63,0,,,,,,,,
+pslc_off,sustained,30000,30000,21887.301842,612.201973,24.477216,19.476308,20769,1540.333004,31.99,0,,,,,,,,

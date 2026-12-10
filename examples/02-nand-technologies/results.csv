@@ -1,0 +1,10 @@
+technology,study,requests_generated,requests_serviced,device_response_time_us,usable_logical_page_capacity,avg_write_transaction_execution_time_ns,workload_window_seconds,lifetime_seconds
+slc,readonly,2000,2000,53.976768,124822481,,,
+slc,writeonly,2000,2000,68.656775,124822481,800,0.017759,0.033234
+slc,cached,2000,2000,29,124822481,,,
+tlc,readonly,2000,2000,97.137098,124883433,,,
+tlc,writeonly,2000,2000,228.605143,124883433,2726,0.057568,0.117482
+tlc,cached,2000,2000,48,124883433,,,
+qlc,readonly,2000,2000,127.693802,124822481,,,
+qlc,writeonly,2000,2000,360.430706,124822481,4361,0.090452,0.178683
+qlc,cached,2000,2000,61,124822481,,,

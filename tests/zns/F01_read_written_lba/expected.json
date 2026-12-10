@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "should_simulator_succeed": true,
+  "stdout_contains": [
+    "total requests generated: 0 total requests serviced:32"
+  ],
+  "output_xml_attr_equals": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Sequential_Write_Violations",
+      "0"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Zone_Boundary_Violations",
+      "0"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Write_Amplification_Factor_Times_1000",
+      "1000"
+    ]
+  ],
+  "output_xml_attr_at_least": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Issued_UserIO_Flash_Program_Transaction",
+      16
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Issued_UserIO_Flash_Read_Transaction",
+      16
+    ]
+  ],
+  "output_xml_attr_at_most": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Issued_UserIO_Flash_Program_Transaction",
+      16
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Issued_UserIO_Flash_Read_Transaction",
+      16
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.FTL",
+      "Total_GC_Executions",
+      0
+    ]
+  ]
+}

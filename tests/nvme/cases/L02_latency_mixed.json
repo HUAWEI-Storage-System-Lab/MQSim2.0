@@ -1,0 +1,34 @@
+{
+  "id": "L02_latency_mixed",
+  "description": "Latency split, mixed: 50% reads at queue depth 8. All four split fields must be numeric and positive, and both request-type counts must be non-zero. Validates split read/write latency reporting in the current implementation.",
+  "overrides": {
+    "config": {},
+    "workload": {
+      "Average_No_of_Reqs_in_Queue": 8,
+      "Read_Percentage": 50,
+      "Total_Requests_To_Generate": 2000
+    }
+  },
+  "asserts": {
+    "exit_code": 0,
+    "output_xml_required": true,
+    "stdout_generated_serviced": 2000,
+    "element_equals": {
+      "Request_Count": 2000
+    },
+    "element_sum_equals": {
+      "tags": ["Read_Request_Count", "Write_Request_Count"],
+      "value": 2000
+    },
+    "element_numeric_positive": [
+      "Read_Request_Count",
+      "Write_Request_Count",
+      "Device_Response_Time",
+      "Min_Device_Response_Time",
+      "Device_Response_Time_Read",
+      "Device_Response_Time_Write",
+      "End_to_End_Request_Delay_Read",
+      "End_to_End_Request_Delay_Write"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "D01_dma_qd1_control",
+  "description": "Write-DMA low-concurrency control: queue depth 1, 50% reads. A single outstanding request cannot exercise concurrent write-data association, so this case separately validates basic request processing, reporting, and clean request teardown. It uses only reporting fields that predate the split read/write latency fields, allowing historical differential runs.",
+  "overrides": {
+    "config": {},
+    "workload": {
+      "Average_No_of_Reqs_in_Queue": 1,
+      "Read_Percentage": 50,
+      "Total_Requests_To_Generate": 2000
+    }
+  },
+  "asserts": {
+    "exit_code": 0,
+    "output_xml_required": true,
+    "stdout_generated_serviced": 2000,
+    "stderr_does_not_contain": ["Write-data DMA"],
+    "element_equals": {
+      "Request_Count": 2000
+    },
+    "element_sum_equals": {
+      "tags": ["Read_Request_Count", "Write_Request_Count"],
+      "value": 2000
+    },
+    "element_numeric_positive": [
+      "Read_Request_Count",
+      "Write_Request_Count",
+      "Device_Response_Time",
+      "Min_Device_Response_Time"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "phase": 1,
+  "should_simulator_succeed": true,
+  "stdout_contains": [
+    "ZNS"
+  ],
+  "output_xml_path_exists": [
+    "MQSim_Results/SSDDevice/SSDDevice.ZNS"
+  ],
+  "output_xml_attr_equals": [
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Total_Zones",
+      "16"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Zone_Capacity_Sectors",
+      "2048"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Zone_Size_Sectors",
+      "2048"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Max_Open_Resources",
+      "14"
+    ],
+    [
+      "MQSim_Results/SSDDevice/SSDDevice.ZNS",
+      "Max_Active_Resources",
+      "14"
+    ]
+  ]
+}
