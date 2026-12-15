@@ -42,6 +42,7 @@
       "test_dpu_core_timing_precision.py",
       "test_dpu_request_flow.py",
       "test_dpu_shared_engine.py",
+      "test_dpu_stripe_unit.py",
       "test_fdp_multi_producer_barrier_gc_active.py",
       "test_fdp_multi_producer_gc_mechanism.py",
       "test_fdp_multi_producer_multiwindow.py",
@@ -91,13 +92,14 @@
       "test_t9_capture_replay.py",
       "test_t9d_execution_provenance.py",
       "test_unsupported_preconditioning.py",
+      "test_write_staging_shared_channel.py",
       "test_zns_preconditioning.py"
     ],
     "known_red": {
       "test_gc_copies_per_ruh.py": "N-41, historical: 41/42 assertions, documented known limitation, not a new finding."
     },
     "resolved_findings": {
-      "test_p5_preconditioning_correctness.py": "RESOLVED: root cause was genuine resource exhaustion, not a production defect (IOFlowKvGen never issues real TRIM commands and its allocator's address-reuse is reserve-gated, so no LPA is overwritten within this replay depth; the FTL's own per-block census confirmed zero garbage existed, so GC correctly found no eligible victim). Fixture corrected (Overprovisioning_Ratio raised for the occ=50 and occ=90 cases only; occupancy semantics, CMT-sharing, mapping and workload size all unchanged) -- both cases now complete 9360/9360. 19/19 assertions pass.",
+      "test_p5_preconditioning_correctness.py": "RESOLVED: root cause was genuine resource exhaustion, not a production defect (IOFlowKvGen did not then issue real TRIM commands -- it does since Trim_On_Evict, see test_kvgen_trim_gc.py -- and its allocator's address-reuse is reserve-gated, so no LPA is overwritten within this replay depth; the FTL's own per-block census confirmed zero garbage existed, so GC correctly found no eligible victim). Fixture corrected (Overprovisioning_Ratio raised for the occ=50 and occ=90 cases only; occupancy semantics, CMT-sharing, mapping and workload size all unchanged) -- both cases now complete 9360/9360. 19/19 assertions pass.",
       "test_t9d_execution_provenance.py": "RESOLVED: the kvgen/moe cases compared against tests/kv/baselines/kvgen.json's and tests/moe/baselines/moe.json's own stale, deferred-baseline digest field -- an already-accepted provenance-digest-value change, not a defect. Corrected to rely on ex.execute's own semantic check (a non-empty digest binds the result to the run) instead of a literal value sourced from a deferred experimental baseline; neither baseline file was touched. The dedicated negative-control case (a wrong digest is refused) is unchanged and still passes. 35/35 assertions pass.",
       "test_p6_terminal_state_enforcement.py": "RESOLVED: Caching_Mechanism=ADVANCED is a deliberately retired configuration (docs/CONFIGURATION_REFERENCE.md, src/ssd/DeviceParameterSet.cpp) -- the case's expectation was corrected from 'runs unaffected' to 'explicitly and correctly refused, naming the retirement', preserving the case's negative-control role rather than deleting it. 6/6 assertions pass.",
       "test_q12_one_shot_program_commands.py": "RESOLVED: the single-vs-multiplane one-shot command split is determined by involvedPlanes (src/ssd/NVMPHYONFINVDDR2.cpp), a transaction-scheduling-dependent property, not a fixed constant -- bounded diagnosis (source-level mechanism + reproducible, deterministic re-measurement) established the pinned 'scratch census' at 30000 requests is a stale historical expectation, not an accounting or execution defect: the counting/execution mechanism itself (total_cmds<txns, zero cross-contamination, all requests serviced) was unaffected throughout. Census re-pinned to the current, verified values; the 4000-request cell (unaffected) is unchanged. 23/23 assertions pass."
@@ -108,9 +110,10 @@
     "kind": "script_list",
     "dir": "tests/storage",
     "binary_flag": "--binary",
-    "description": "Storage-directory scripts that test the experimental KV framework specifically (IOFlowKVSession placement/concurrency semantics), not shared core infrastructure.",
+    "description": "Storage-directory scripts that test the experimental KV framework specifically (IOFlowKVSession placement/concurrency semantics; IOFlowKvGen evictions as real deallocates that the FTL invalidates and GC never copies), not shared core infrastructure.",
     "scripts": [
-      "test_t9c_kv_session_semantics.py"
+      "test_t9c_kv_session_semantics.py",
+      "test_kvgen_trim_gc.py"
     ]
   },
   "examples_core": {

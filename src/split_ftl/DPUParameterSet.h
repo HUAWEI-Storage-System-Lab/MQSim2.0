@@ -38,6 +38,11 @@ public:
 	 * bytes rather than in blocks avoids a second unit that would have to be kept
 	 * consistent with the flash page by hand.  Ignored by every other topology. */
 	static unsigned int JBOF_Logical_Page_Size;
+	/* JBOF and SplitFTLSimple: the round-robin stripe unit across the backend SSDs,
+	 * in 512-byte sectors.  0 (default) is one logical page; otherwise it must be a
+	 * whole number of logical pages.  It changes where a page goes, not how a
+	 * command is cut.  Serialized only when nonzero.  Ignored by SingleSSD. */
+	static unsigned int Stripe_Unit_Sectors;
 	static unsigned int Data_Cache_Capacity; // bytes
 	static unsigned int Data_Cache_DRAM_Row_Size;
 	static unsigned int Data_Cache_DRAM_Data_Rate;

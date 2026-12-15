@@ -396,21 +396,11 @@ namespace SSD_Components
 
 	void TSUBase::holdPreparedOneShotBundle(const ChipDieKey& key, std::list<NVMTransactionFlash*>& bundle)
 	{
-		// Cardinality: one prepared bundle per die, and this is where that is
-		// enforced rather than assumed.  A die holding a bundle is skipped by
-		// fresh selection in dispatchOneShotForChip, so a second bundle for the
-		// same die cannot be built; if one ever is, the bundle already here would
-		// be silently dropped and its writes lost, which must be a loud stop.
-		if (preparedOneShotBundles.find(key) != preparedOneShotBundles.end()) {
-			PRINT_ERROR("TSU: a second one-shot bundle was prepared for channel "
-				<< key.ChannelID << ", chip " << key.ChipID << ", die " << key.DieID
-				<< " while an earlier prepared bundle for that die was still unissued."
-				" Fresh selection is supposed to skip a die that holds a prepared"
-				" bundle, so this means that invariant was broken.")
-		}
-
-		PreparedOneShotBundle& held = preparedOneShotBundles[key];
-		held.Transactions.swap(bundle);
+		// Queued behind any bundle the die already holds: overwriting it would drop
+		// sealed writes.  See preparedOneShotBundles in TSUBase.h.
+		std::deque<PreparedOneShotBundle>& held = preparedOneShotBundles[key];
+		held.emplace_back();
+		held.back().Transactions.swap(bundle);
 		preparedOneShotHolds++;
 	}
 
@@ -425,15 +415,20 @@ namespace SSD_Components
 			return false;
 		}
 
-		// Move out and erase before sending.  SendCommandToChip runs the whole
+		// Move out and pop before sending.  SendCommandToChip runs the whole
 		// command-issue path and broadcasts signals from it, which can re-enter
-		// the scheduler; if the map entry were still present, that re-entry would
-		// find this bundle and send it a second time.  Erasing first makes the
-		// bundle unreachable for the duration of its own send, which is the same
+		// the scheduler; if the bundle were still queued, that re-entry would
+		// find it and send it a second time.  Popping first makes the bundle
+		// unreachable for the duration of its own send, which is the same
 		// invocation-owned discipline the N-35 fix established for dispatch_slots.
+		// A bundle queued behind it stays held; a re-entry that reaches it meets
+		// the die-availability check above, as any later offer does.
 		std::list<NVMTransactionFlash*> bundle;
-		bundle.swap(it->second.Transactions);
-		preparedOneShotBundles.erase(it);
+		bundle.swap(it->second.front().Transactions);
+		it->second.pop_front();
+		if (it->second.empty()) {
+			preparedOneShotBundles.erase(it);
+		}
 		preparedOneShotIssues++;
 
 		_NVMController->SendCommandToChip(bundle);

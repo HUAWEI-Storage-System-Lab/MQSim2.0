@@ -330,7 +330,8 @@ JBOF/SplitFTLSimple). Structure:
       <Average_Read_Transaction_Turnaround_Time>...</...>  (+ Execution/Transfer/Waiting, read and write)
     </DPUDevice.IO_Stream>
   </DPUDevice.HostInterface>
-  <DPU.RequestEngine Policy="..." Blocks_Per_Page="..." Host_Requests="..." Fragments="..."
+  <DPU.RequestEngine Policy="..." Blocks_Per_Page="..." [Stripe_Unit_Sectors="..."]
+                      Host_Requests="..." Fragments="..."
                       Parent_Completions="..." DPU_Core_Count="..."
                       Fragments_Queued_For_Core="..." />   (self-closing, REAL attributes)
   <SSDDevice_0> ... </SSDDevice_0>          (one standard per-backend SSDDevice block per backend SSD)
@@ -346,6 +347,7 @@ JBOF/SplitFTLSimple). Structure:
 | `DPU.RequestEngine` | **Self-closing element, real inline attributes** | — | Per-device (one engine regardless of backend count) | Emitted only when the DPU firmware object is non-null |
 | → `Policy` | Real attribute | — | Per-device | Display name only — `"JBOF"` or `"SplitFTLSimple"`; both select the literal same `StripePlacementPolicy` class. The only field `test_jbof_splitftl_parity.py` strips before diffing the two modes' result documents byte-for-byte |
 | → `Blocks_Per_Page` | Real attribute | logical blocks (sectors) per page | Per-device | Resolved from `JBOF_Logical_Page_Size` / backend `Page_Capacity` |
+| → `Stripe_Unit_Sectors` | Real attribute, **conditional** | logical blocks (sectors) | Per-device | The stripe unit across the backends, from `DPU_Parameter_Set/Stripe_Unit_Sectors`. Emitted only when the unit spans more than one page |
 | → `Host_Requests` | Real attribute | count, cumulative | Per-device | Host requests the engine received |
 | → `Fragments` | Real attribute | count, cumulative | Per-device | Page-fragments the splitter produced across all host requests |
 | → `Parent_Completions` | Real attribute | count, cumulative | Per-device | Host-level completions emitted (one per host request, on its last fragment) |
@@ -403,9 +405,10 @@ for every flow type), then:
 | `Requests_Replayed` | count | Requests the engine actually issued from the trace |
 | `Block_Refs`, `Block_Hits` | count | Prefix-block lookups, and how many hit a resident block |
 | `Blocks_Written`, `Blocks_Evicted` | count | Cache-block lifecycle |
-| `Ops_Generated`, `Ops_Pending_At_End`, `Ops_Submitted`, `Ops_Completed` | count | I/O-op lifecycle; `Ops_Pending_At_End` should be 0 on a clean run (asserted by `tests/kv/run_tests.py`) |
-| `Trim_Requested` | count | Deallocate ops the engine asked for |
-| `Trim_Issued` | count | **Hardcoded to the literal `0` always** — a permanent stub, since MQSim's request types have no NVMe DSM/TRIM path the KV generator actually drives |
+| `Ops_Generated`, `Ops_Pending_At_End`, `Ops_Submitted`, `Ops_Completed` | count | I/O-op lifecycle; `Ops_Pending_At_End` should be 0 on a clean run (asserted by `tests/kv/run_tests.py`). `Ops_Submitted`/`Ops_Completed` count data ops (reads and writes) only; `Ops_Generated == Ops_Submitted + Trim_Requested + Ops_Pending_At_End` |
+| `Trim_Requested` | count | Deallocate ops the engine produced for evicted chunks (`Trim_On_Evict`, default `true`) and the flow submitted |
+| `Trim_Issued` | count | NVMe deallocate (TRIM) commands those ops became. Each command names at most 65,535 sectors (the NLB limit), so this exceeds `Trim_Requested` only when an evicted extent is longer. Counted in `Request_Count`, in neither `Read_Request_Count` nor `Write_Request_Count` |
+| `Trim_Split`, `Trim_Completed` | count | Trim ops that needed more than one command, and device completions of the issued commands (`Trim_Completed == Trim_Issued` on a clean run). Written only when `Trim_Requested > 0` |
 | `Restore_Reads_Completed`, `Avg_Restore_Latency_ns`, `Max_Restore_Latency_ns` | count/ns/ns | Reads that restore previously-evicted data, and their latency |
 | `Miss_Absent`, `Miss_Deficit_Max_ns`, `Miss_Never_Completed`, `Miss_Unreadable` | count/ns/count/count | Breakdown of why a prefix-walk lookup missed |
 | `CompleteWrite_Applied`, `..._FirstPerBlock`, `..._Missed`, `..._Stale`, `..._Failed` | count | Write-completion bookkeeping outcomes |

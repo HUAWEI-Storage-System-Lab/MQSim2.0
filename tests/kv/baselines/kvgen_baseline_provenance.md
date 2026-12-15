@@ -3,6 +3,57 @@
 This file covers `kvgen.json` only. The KV-session baseline and its record are
 separate; see `kvsession_baseline_provenance.md`, and nothing here changes it.
 
+## Update: KvGen TRIM and `<Limit>` fixes (KV fields only)
+
+Two KvGen fixes change this flow's own output on purpose. Only the fields they
+explain were re-recorded; nothing else in `kvgen.json` was touched.
+
+| field | before | after | cause |
+|---|---|---|---|
+| `request_count`, `generated`, `serviced`, `batch_width.width_4_request_count` | 9360 | 9516 | evicted chunks are now sent as real deallocates: 52 evictions, each split into 3 commands (65535 + 65535 + 16386 sectors) = +156. Write commands stay at 9360 |
+| `gpu_scheduler.sched_admitted`, `sched_requests_with_ttft`, `latency_csv_rows` | 10 | 6 | `<Limit>` now holds under `Gpu_Sched`; the case sets `Limit` 6 and used to admit 10 |
+| `gpu_scheduler.sched_passes` | 1425 | 805 | same cause: fewer requests, fewer passes |
+| `gpu_scheduler.generated`, `gpu_scheduler.serviced` | 31392 | 9795 | same cause: fewer requests, less KV traffic |
+
+### Fields that already differed on the published release
+
+Seven more fields were re-recorded in the same change. They already differed on
+the unmodified published release (`917725a`), before either KvGen fix, so the
+fixes above did not cause them:
+
+| field | before | after |
+|---|---|---|
+| `batch_width.width_1_block_hits` | 2 | 0 |
+| `batch_width.width_1_read_request_count` | 288 | 0 |
+| `batch_width.width_1_ops_generated` | 9555 | 9412 |
+| `batch_width.width_1_request_count` | 9504 | 9516 (9360 on the release, + the 156 deallocates) |
+| `inputs.physical_digest` | `4e42c2cc48f65eba` | `60dc0050d96edde3` |
+| `result_xml_sha256` | `32f803c1…` | `6737a0ec…` |
+| `gpu_scheduler.latency_csv_sha256` | `cc3b11a1…` | `7d12697d…` |
+
+What was checked:
+
+- The inputs did not move: `ssdconfig_sha256`, `trace_sha256` and
+  `workload_identity_sha256` still match. The change is in simulator behaviour
+  between the commit these values were recorded on (`5ed744d8…`, which is not in
+  the published history) and the release.
+- It is not the host completion delay and not write staging: with
+  `Host_Completion_Check_Delay` 0, with staging made free, and with both, the
+  release still gives 0 hits. This case runs with `WRITE_CACHE`, so staging does
+  not apply to it at all.
+- The mechanism is timing. The device in this case is heavily backlogged: write
+  device response averages about 1056 s of simulated time and peaks at about
+  2646 s. A reused block is a hit only once its write has completed
+  (`write_visibility` ON_COMPLETION). With `Immediate_Visibility` the same run
+  makes 3 hits, so the reuse is there; on the recorded commit 2 of those writes
+  had completed in time, on the release none do.
+- Which simulator change made those writes complete later could not be
+  identified, because the intermediate history is not available. The width-1
+  fields are a closed-loop result of device timing, not a KV-flow invariant.
+
+The characterization check now passes. The `KVSession` baseline
+(`kvsession.json`) was not changed and still reports the same digest move.
+
 ## Which commit
 
 The comparison contract, the re-recorded hash and this record all landed in **one

@@ -953,8 +953,20 @@ namespace kvgen
 		 * workload statistics and then replay the same stream for real. */
 		void Reset();
 
-		bool Exhausted() const { return next_request_ >= requests_.size(); }
-		size_t RequestsRemaining() const { return requests_.size() - next_request_; }
+		/* The caller's --limit: no request past the first `n` is sent (0 = whole trace);
+		 * requests already sent still finish. For callers that keep stepping to drain. */
+		void SetRequestLimit(uint64_t n) { request_limit_ = n; }
+		bool Exhausted() const
+		{
+			return next_request_ >= requests_.size()
+				|| (request_limit_ != 0 && next_request_ >= request_limit_);
+		}
+		size_t RequestsRemaining() const
+		{
+			const size_t end = (request_limit_ != 0 && request_limit_ < requests_.size())
+				? (size_t)request_limit_ : requests_.size();
+			return end > next_request_ ? end - next_request_ : 0;
+		}
 
 		/* Arrival time of the next request, for a caller that schedules on a clock. */
 		time_ns_t NextArrival() const
@@ -1410,6 +1422,7 @@ namespace kvgen
 		std::vector<TraceRequest> requests_;
 		TraceLoader::Stats trace_stats_;
 		size_t next_request_{ 0 };
+		uint64_t request_limit_{ 0 };            //SetRequestLimit; 0 = no limit
 
 		/* ---- request-level concurrency (max_concurrent_requests != 0) ----
 		 *

@@ -67,7 +67,8 @@ the same device.
 The device `Seed` is inside it. `Address_Layout_Seed` is not — it is a workload
 parameter, and T9c-2 asserts the digest is unchanged when only that seed moves.
 All three baselines currently share the frozen reference configuration and so
-share the digest `4e42c2cc48f65eba`.
+share the digest `60dc0050d96edde3` (earlier `4e42c2cc48f65eba`; the value moves whenever a
+serialized device parameter is added, even for an unchanged configuration file).
 
 ## Order of checking
 

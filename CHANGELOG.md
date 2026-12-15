@@ -10,6 +10,49 @@ Public build and testing infrastructure, plus a round of core-storage
 test-fixture corrections, on top of the 2.0.0 stable release below. No
 production simulator behavior changed in this round except where noted.
 
+- **Write staging no longer aborts on a channel with two or more chips.**
+  After a `TURNED_OFF` write's staging transfer, the TSU retried every chip
+  of an idle channel but checked the channel only once, so a second chip
+  could be sent a command on a busy channel ("starting communication on a
+  busy flash channel"). The retry now stops a channel at its first
+  dispatch, as the other dispatch loops do. No recorded output changes.
+  Test `tests/storage/test_write_staging_shared_channel.py`.
+
+- **KvGen issues real deallocates (TRIM).** Evicted KV chunks were
+  counted as `Trim_Requested` but never sent to the device. They are now
+  sent as NVMe deallocates of at most 65,535 sectors (`Trim_Issued`,
+  `Trim_Split`, `Trim_Completed`), controlled by the new `Trim_On_Evict`
+  (default `true`). Changes the output of every KvGen run that evicts.
+  This also resolves the `KvGen B/C/E` reused-prefix failure
+  (`docs/SUPPORT_AND_LIMITATIONS.md` item 3). Two device faults the
+  deallocates exposed are fixed: `InvalidateLpa` aborted for an LPA not in
+  the cached mapping table, and a nested same-die one-shot dispatch could
+  hold a second sealed bundle for a die (held bundles are now a per-die
+  queue).
+
+- **RGA GC victim selection can no longer hang.** The victim sampler
+  drew blocks until it had `rga_set_size` distinct safe ones and spun
+  forever on a plane with fewer. It now counts the candidates first: none
+  defers GC, fewer are all taken, otherwise the draw is unchanged. Unit
+  test `test_rga_bounded_victim_sample`.
+
+- **KvGen `<Limit>` now applies under `Gpu_Sched`.** The flow keeps
+  stepping the engine until the GPU scheduler's batch drains, and those
+  steps could admit more requests. The engine now holds the limit
+  (`KvWorkload::SetRequestLimit`). Changes the output of every `Gpu_Sched`
+  run whose trace is longer than its `Limit`.
+
+- **Synthetic-flow divide-by-zero (SIGFPE) fixed.** With a nonzero
+  `Bandwidth` below one request per second, or `Average_Request_Size` 0,
+  host construction divided by zero: the inter-arrival time went through
+  an integer requests-per-second rate that truncated to 0. It is now
+  computed as bytes per request / bytes per second; unchanged wherever the
+  old rate was exact. Unit test
+  `tests/unit/test_synthetic_inter_arrival_time.cpp`.
+- **KV/MoE characterization baselines re-recorded.** The stale digests
+  and values are re-recorded, with reasons, in the `*_provenance.md` files
+  under `tests/kv/baselines/` and `tests/moe/baselines/`. The KV and MoE
+  suites now pass with no failures.
 - **Linux sanitizer qualification completed.** `make test-sanitize`'s
   own build/coverage/reporting infrastructure is now verified working
   end to end on Linux (arm64, GCC): a positive control confirms the
@@ -57,6 +100,26 @@ production simulator behavior changed in this round except where noted.
     with transaction scheduling rather than staying fixed.
   See `docs/SUPPORT_AND_LIMITATIONS.md` items 5 and 11 for the full
   detail behind each correction.
+- **Configurable DPU stripe unit** (`DPU_Parameter_Set/Stripe_Unit_Sectors`).
+  JBOF and SplitFTLSimple striped the aggregate namespace across the
+  backend SSDs one page at a time. A nonzero unit, a whole number of pages
+  in 512-byte sectors, keeps each unit on one SSD (sector `h` -> SSD
+  `(h / S) mod N`), e.g. one MoE expert per SSD. Requests are still cut at
+  page boundaries. The default `0` is the existing per-page stripe, with
+  byte-identical output. See `docs/CONFIGURATION_REFERENCE.md`.
+- **KvGen flow: the engine no longer runs ahead of simulated time.**
+  `IOFlowKvGen` advanced the KV engine on every wake-up, so a prefix
+  lookup could run before the device had completed the writes due before
+  it, and reuse collapsed under the default `ON_COMPLETION` visibility.
+  The engine is now stepped only once its next event is due, and the
+  flow's pending wake-up is moved earlier when a completion makes the
+  engine runnable sooner. Covered by the `KvGen clock` cases in
+  `tests/kv/run_tests.py`.
+- **KvGen flow: held operations no longer re-sorted on every wake-up.**
+  The queue of future-stamped operations was fully sorted and scanned on
+  every wake-up, so large runs slowed as it grew. It is now a time-keyed
+  multimap with the same order. Performance only: output is
+  byte-identical.
 - **Three production behavior changes** (the exceptions to "no production
   behavior changed" above):
   - **ZNS zone reset now erases physically.** A zone reset used to return

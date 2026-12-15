@@ -329,6 +329,7 @@ LINKED_CURRENT_ONLY := \
 	test_random_gc_steady_state_distribution \
 	test_preconditioning_selector \
 	test_jbof_stripe_mapping \
+	test_dpu_stripe_unit_mapping \
 	test_dpu_jbof_ownership_lifecycle \
 	test_write_completion_stale_timer \
 	test_pcie_read_completion_identity \
@@ -345,6 +346,7 @@ LINKED_CURRENT_ONLY := \
 	test_rga_fallback_victim_selection \
 	test_random_p_victim_eligibility \
 	test_gc_retry_exhaustion_safety \
+	test_rga_bounded_victim_sample \
 	test_fifo_victim_admission_safety \
 	test_moe_random_placement_seed \
 	test_precondition_shared_plane_invariant \
@@ -365,7 +367,8 @@ LINKED_CURRENT_ONLY := \
 	test_pslc_wordline_identity \
 	test_oneshot_expiration_deadline_match \
 	test_trace_based_fdp_placement_propagation \
-	test_hostio_request_placement_default
+	test_hostio_request_placement_default \
+	test_synthetic_inter_arrival_time
 
 LINKED := $(LINKED_DIFFERENTIAL) $(LINKED_CURRENT_ONLY)
 
@@ -482,6 +485,7 @@ EXPECT_TRIGGER_test_gc_retry_exhaustion_safety := MQSIM-UNIT-TRIGGER GCAndWLUnit
 EXPECT_TRIGGER_test_fifo_victim_admission_safety := MQSIM-UNIT-TRIGGER GCAndWLUnitPageLevel::CheckGcRequired fifo_never_admits_an_unsafe_history_head
 EXPECT_TRIGGER_test_preconditioning_selector := MQSIM-UNIT-TRIGGER PreconditioningSelector bijective_bounded_memory_selection
 EXPECT_TRIGGER_test_jbof_stripe_mapping := MQSIM-UNIT-TRIGGER DpuPageSplitter page_decomposition_and_stripe_mapping
+EXPECT_TRIGGER_test_dpu_stripe_unit_mapping := MQSIM-UNIT-TRIGGER DpuPageSplitter stripe_unit_mapping
 EXPECT_TRIGGER_test_completion_identifier_validation := MQSIM-UNIT-TRIGGER IOFlowBase completion_identifier_names_a_live_request
 EXPECT_TRIGGER_test_tsu_priority_fallback := MQSIM-UNIT-TRIGGER TSUPriorityOutOfOrder::getNextReadServiceQueue read_low_only
 EXPECT_TRIGGER_test_tsu_priority_per_channel_release := MQSIM-UNIT-TRIGGER TSUPriorityOutOfOrder::~TSUPriorityOutOfOrder per_channel_user_queue_arrays_are_fully_released
@@ -491,6 +495,7 @@ EXPECT_TRIGGER_test_pcie_read_completion_identity := MQSIM-UNIT-TRIGGER PCIe rea
 EXPECT_TRIGGER_test_component_callback_isolation := MQSIM-UNIT-TRIGGER component callbacks owning_instance_isolation
 EXPECT_TRIGGER_test_host_completion_queue_identity := MQSIM-UNIT-TRIGGER host completion queue identity sq_id_names_local_queue
 EXPECT_TRIGGER_test_flow_parameter_parsing := MQSIM-UNIT-TRIGGER IOFlowParameterSetSynthetic::DeserializeFromXml bandwidth_width
+EXPECT_TRIGGER_test_synthetic_inter_arrival_time := MQSIM-UNIT-TRIGGER IOFlowParameterSetSynthetic::AverageInterArrivalTimeNanoSec sub_one_request_per_second_is_not_a_zero_divisor
 EXPECT_TRIGGER_test_plane_allocation_groups := MQSIM-UNIT-TRIGGER PlaneBookKeepingType allocation_group_count_is_set
 EXPECT_TRIGGER_test_ftl_preconditioning_seed := MQSIM-UNIT-TRIGGER FTL::FTL preconditioning_seed_initialised
 EXPECT_TRIGGER_test_random_generator_seed := MQSIM-UNIT-TRIGGER RandomGenerator stream_depends_on_seed
@@ -795,6 +800,11 @@ TU_test_flow_parameter_parsing := \
 	storage_subsystem/StreamParameterSet.cpp \
 	utils/XMLWriter.cpp
 
+# test_synthetic_inter_arrival_time drives the static
+# IOFlowParameterSetSynthetic::AverageInterArrivalTimeNanoSec, which lives in
+# the same translation unit as the parser above, so it needs the same closure.
+TU_test_synthetic_inter_arrival_time = $(TU_test_flow_parameter_parsing)
+
 # test_moe_random_placement_seed drives IOFlowParameterSetMoe::DeserializeFromXml (the
 # P2.0 Fix 1 parser changes) the same way test_flow_parameter_parsing drives Synthetic's,
 # plus the real placement builder, ExpertPlacement::Build (kvgen/moe/moe_placement.cpp),
@@ -893,6 +903,13 @@ TU_test_n05_short_term_average_guard = $(TU_test_completion_identifier_validatio
 # else in the simulator.
 TU_test_jbof_stripe_mapping = split_ftl/DpuPageSplitter.cpp
 
+# test_dpu_stripe_unit_mapping drives the same pure splitter with a stripe unit
+# of P pages (DPUParameterSet::Stripe_Unit_Sectors), plus the header-only
+# StripePlacementPolicy that answers Resolve() with that arithmetic.  The
+# four-argument SsdIdFor/BackendLbaFor it calls do not exist at the historical
+# baseline, so it lives in the current-only lane.
+TU_test_dpu_stripe_unit_mapping = split_ftl/DpuPageSplitter.cpp
+
 # test_dpu_jbof_ownership_lifecycle builds and tears down a real
 # DPU/JBOF subsystem through StorageSubsystemBuilder::BuildStorageSubsystem,
 # so it needs the same whole-tree closure test_builder_gcwl_binding does.
@@ -976,6 +993,13 @@ TU_test_random_p_victim_eligibility = $(TU_test_n61_free_block_credits)
 # AddressMappingUnitPageLevel/FTL/TSUBase harness the other victim-selection
 # tests use, so it needs the same closure.
 TU_test_gc_retry_exhaustion_safety = $(TU_test_n61_free_block_credits)
+
+# test_rga_bounded_victim_sample drives the real GCAndWLUnitPageLevel::CheckGcRequired
+# RGA branch on planes with fewer samplable blocks than rga_set_size (the "RGA hang"),
+# through the same harness, so it needs the same closure. Current-tree only: against
+# a tree without the bound its scenarios A-D do not fail, they never return -- the
+# test's own alarm(10) turns that into a failure instead of a stuck suite.
+TU_test_rga_bounded_victim_sample = $(TU_test_n61_free_block_credits)
 
 # test_fifo_victim_admission_safety drives the real
 # GCAndWLUnitPageLevel::CheckGcRequired FIFO branch through the identical

@@ -42,6 +42,23 @@ unsigned int IOFlowParameterSetSynthetic::ParseUnsigned32(const char* parameter,
 	return (unsigned int)wide;
 }
 
+sim_time_type IOFlowParameterSetSynthetic::AverageInterArrivalTimeNanoSec(uint64_t bandwidth_bytes_per_sec,
+	unsigned int average_request_size_sectors)
+{
+	if (bandwidth_bytes_per_sec == 0) {
+		return 0;
+	}
+	/* Bytes per request over bytes per second. The old integer requests-per-second rate
+	 * truncated to 0 for large requests and the division then raised SIGFPE. */
+	const double nanoseconds = (double)average_request_size_sectors * (double)SECTOR_SIZE_IN_BYTE
+		* (double)NanoSecondCoeff / (double)bandwidth_bytes_per_sec;
+	const double max_time = (double)std::numeric_limits<sim_time_type>::max();
+	if (nanoseconds >= max_time) {
+		return std::numeric_limits<sim_time_type>::max();
+	}
+	return (sim_time_type)nanoseconds;
+}
+
 namespace {
 // Trim ASCII whitespace from both ends; the XML text of <Flag> true </Flag> carries it.
 std::string TrimAscii(const std::string& text)

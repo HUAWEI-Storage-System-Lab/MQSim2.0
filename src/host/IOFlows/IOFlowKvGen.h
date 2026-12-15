@@ -21,6 +21,7 @@
  * See docs/MQSIM-FLOW.md. The submodule is NOT modified; rig/build-mqsim-kvgen.sh patches an
  * out-of-tree copy at the four registration points and links this against libkvgen.a. */
 
+#include <map>
 #include <unordered_map>
 #include <vector>
 #include "IOFlowBase.h"
@@ -65,9 +66,13 @@ private:
 	void finishCompletion(bool ours, const kvgen::IoOp& op);
 	void step();                            //one engine event, submitting whatever it produces
 	/* --limit is enforced by the CALLER in kvgen_emit (tools/kvgen_emit.cpp:823), not inside
-	 * the engine, so the flow has to do the same or it replays the whole trace. */
+	 * the engine, so the flow has to do the same or it replays the whole trace. Under
+	 * Gpu_Sched the engine also holds it (KvWorkload::SetRequestLimit). */
 	bool workloadDone() const;
 	void scheduleStep(sim_time_type not_before);
+	//the engine's next event time, and whether it is due (gates step())
+	sim_time_type engineNextTime() const;
+	bool engineDue(sim_time_type now) const;
 	/* The per-request serving result, written at the end of the run. This is the file the
 	 * closed-loop figure is drawn from, and it exists because the alternative -- joining a
 	 * device trace to a latency estimate computed afterwards by a separate script -- is
@@ -85,11 +90,18 @@ private:
 	 * pass (issued when the connector reaches it), writes behind the dispatcher's per-put
 	 * cost. Held here and submitted at their time. Until 2026-09-15 they were submitted at
 	 * once, so a restore could complete BEFORE its issue time (Max_Restore_Latency wrapped
-	 * negative) and the device's time hid behind the connector's copy. */
-	std::vector<kvgen::IoOp> pending_;
+	 * negative) and the device's time hid behind the connector's copy. Ordered by time;
+	 * emplace keeps ops with equal time in engine order, as the old stable sort did. */
+	std::multimap<kvgen::time_ns_t, kvgen::IoOp> pending_;
 	void submitDue(sim_time_type now);
+	/* One DEALLOCATE as TRIM commands of at most kMaxSectorsPerHostCommand sectors;
+	 * IOFlowBase refuses an oversized TRIM. */
+	void submitTrim(const kvgen::IoOp& o);
 	sim_time_type earliestPending() const;
+	/* submitted_/completed_ count data ops only. trims_*: trim ops requested, device
+	 * commands issued, ops split into several commands, commands completed. */
 	uint64_t submitted_ = 0, completed_ = 0, trims_requested_ = 0;
+	uint64_t trims_issued_ = 0, trims_split_ = 0, trims_completed_ = 0;
 	/* Every op the engine has handed this flow, counted where it enters pending_. Reported
 	 * as Ops_Generated alongside Ops_Pending_At_End so that
 	 *
@@ -111,8 +123,11 @@ private:
 	/* At most ONE engine step may be pending. Re-registering on every completion stepped the
 	 * engine once per completed op, so it raced through the whole trace while the simulator
 	 * clock barely moved: its lookups ran at 1.0-5.9 s of engine time while the device was
-	 * still completing writes stamped 585 ms, and every one of them missed. */
+	 * still completing writes stamped 585 ms, and every one of them missed. step_event_ and
+	 * step_at_ name the pending step so scheduleStep() can move it earlier. */
 	bool step_scheduled_ = false;
+	MQSimEngine::SimEvent* step_event_ = nullptr;
+	sim_time_type step_at_ = 0;
 	/* Whether the end-of-limit decode flush has run. Set once, in step(), and part of
 	 * scheduleStep()'s termination condition so the flow always gets the one wake-up
 	 * that flush needs. See the comment at the flush itself. */

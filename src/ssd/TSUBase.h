@@ -1,6 +1,7 @@
 #ifndef TSUBASE_H
 #define TSUBASE_H
 
+#include <deque>
 #include <list>
 #include <unordered_map>
 #include <vector>
@@ -86,14 +87,14 @@ public:
 	void RetryPendingTransactions()
 	{
 		for (unsigned int ch = 0; ch < channel_count; ch++) {
-			/* Same guard handleChipIdleSignal itself uses: processChipRequests
-			 * must never be invoked for a chip whose channel is already mid
-			 * transfer -- confirmed reproducible ("starting communication on
-			 * a busy flash channel") without this check. */
-			if (_NVMController->GetChannelStatus(ch) != BusChannelStatus::IDLE) {
-				continue;
-			}
 			for (unsigned int c = 0; c < chipsPerChannel; c++) {
+				/* Same guard handleChipIdleSignal itself uses: processChipRequests
+				 * must never be invoked for a chip whose channel is already mid
+				 * transfer.  Checked per chip: a dispatch to one chip occupies the
+				 * channel shared with the others. */
+				if (_NVMController->GetChannelStatus(ch) != BusChannelStatus::IDLE) {
+					break;
+				}
 				processChipRequests(_NVMController->GetChip(ch, c));
 			}
 		}
@@ -261,11 +262,12 @@ protected:
 	std::unordered_map<WordlineBufferKey, sim_time_type, WordlineBufferKeyHash> wordlineDeadlines;
 	std::unordered_map<ChipDieKey, std::vector<WordlineBufferKey>, ChipDieKeyHash> wordlineKeysByChipDie;
 
-	/* At most one entry per die, enforced in dispatchOneShotForChip: a die that
-	 * holds a prepared bundle is skipped by fresh selection, so no second bundle
-	 * for it can ever be built.  A map rather than a per-die array because the
-	 * common case is empty and the key type already exists. */
-	std::unordered_map<ChipDieKey, PreparedOneShotBundle, ChipDieKeyHash> preparedOneShotBundles;
+	/* Held bundles per die, oldest first.  Fresh selection skips a die that
+	 * holds a bundle, but a nested dispatch on the same die (seal -> GC ->
+	 * re-entry) can seal a second one; both are kept and issued in order.
+	 * An empty queue is erased.  A map rather than a per-die array because
+	 * the common case is empty and the key type already exists. */
+	std::unordered_map<ChipDieKey, std::deque<PreparedOneShotBundle>, ChipDieKeyHash> preparedOneShotBundles;
 	unsigned long preparedOneShotHolds;
 	unsigned long preparedOneShotIssues;
 

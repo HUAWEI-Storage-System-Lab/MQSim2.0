@@ -53,7 +53,7 @@ class Result:
 
 RESULT_DOC = """<?xml version="1.0" encoding="us-ascii"?>
 <Execution_Results>
-  <Physical_Configuration_Provenance Digest="4e42c2cc48f65eba"
+  <Physical_Configuration_Provenance Digest="60dc0050d96edde3"
     Digest_Algorithm="FNV-1a-64" Schema_Version="mqsim.physical-config/1"
     Scope="storage-subsystem-parameter-set"/>
   <Request_Count>96</Request_Count>

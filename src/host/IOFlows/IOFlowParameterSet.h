@@ -75,6 +75,11 @@ public:
 	static uint64_t ParseUnsigned64(const char* parameter, const std::string& text);
 	static unsigned int ParseUnsigned32(const char* parameter, const std::string& text);
 
+	// Mean inter-arrival time in ns for Bandwidth bytes/s in requests of
+	// Average_Request_Size sectors; 0 when bandwidth is 0.
+	static sim_time_type AverageInterArrivalTimeNanoSec(uint64_t bandwidth_bytes_per_sec,
+		unsigned int average_request_size_sectors);
+
 	IOFlowParameterSetSynthetic() { this->Type = Flow_Type::SYNTHETIC; }
 	unsigned int Working_Set_Percentage{ 0 };//Percentage of available storage space that is accessed
 	Utils::Request_Generator_Type Synthetic_Generator_Type{ Utils::Request_Generator_Type::QUEUE_DEPTH };

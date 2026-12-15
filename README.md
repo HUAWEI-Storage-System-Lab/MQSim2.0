@@ -167,23 +167,12 @@ Full detail:
 > implemented and exercised by dedicated regression suites, but it is
 > excluded from this release's mandatory core qualification.
 >
-> Two specific, already-understood gaps are worth knowing about if you
-> work in this area. First, a small number of KV/MoE result digests are
-> known to differ from their recorded baseline for a reason that has
-> already been identified and is not a functional defect: every
-> individual field that actually describes simulated behavior is
-> byte-identical to the baseline, and only the whole-document hash
-> differs (`docs/SUPPORT_AND_LIMITATIONS.md` item 2). Second, two
-> separate, still-open characteristics of the experimental KV generator
-> remain unresolved: a reused prompt prefix sometimes reports zero
-> "restore" reads where the test expects at least one, and the root
-> cause has not yet been identified (item 3); and because the generator
-> never issues a real TRIM command and only allows logical-address reuse
-> once a reserve threshold is crossed, a workload that churns addresses
-> heavily at high occupancy and low overprovisioning can exhaust
-> physical capacity and correctly stall rather than complete (item 11).
-> Both are open characteristics of the experimental generator to be
-> aware of, not resolved defects to rely on being fixed.
+> One generator limitation is worth knowing about if you work in this
+> area: the KV generator reuses logical addresses only once a free-space
+> reserve is crossed, so with `Trim_On_Evict=false` a workload that churns
+> addresses at high occupancy and low over-provisioning can exhaust
+> physical capacity and stop with an error instead of completing
+> (`docs/SUPPORT_AND_LIMITATIONS.md` item 11).
 
 **Other known, non-blocking limitations** are written up in full in
 `docs/SUPPORT_AND_LIMITATIONS.md`. In summary:
@@ -251,13 +240,13 @@ $ make help            # lists every public build/test target
 $ make test                      # mandatory CORE regression (unit+NVMe+ZNS+storage) -- required to pass
 $ make test-examples             # the 12 qualified core research examples, each one's own semantics
 $ make test-examples-reference   # explicit only: exact numeric match against each example's committed results.csv
-$ make test-experimental         # KV + MoE qualification (EXPERIMENTAL -- known outstanding failures)
-$ make test-all                  # everything; may legitimately fail on known experimental issues
+$ make test-experimental         # KV + MoE qualification (EXPERIMENTAL)
+$ make test-all                  # everything
 ```
 
 Full reference, including every individual suite target (`test-unit`,
 `test-nvme`, `test-zns`, `test-storage`, `test-sanitize`), core-vs-experimental
-classification, known outstanding findings, and sanitizer-build isolation:
+classification, known findings, and sanitizer-build isolation:
 [`docs/BUILD_AND_TESTING.md`](docs/BUILD_AND_TESTING.md). What
 `make test-examples`'s own semantic checks establish per example, versus
 what `make test-examples-reference`'s numeric comparison establishes, and

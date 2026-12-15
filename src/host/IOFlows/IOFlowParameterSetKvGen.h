@@ -62,6 +62,9 @@ public:
 	unsigned int Max_IO_Sectors = 1024;
 	std::string Fs_Model = "ext4";
 	unsigned long Gpu_Tier_Tokens = 0;
+	/* Deallocate evicted chunks on the device (TRIM, split at 65,535 sectors).
+	 * false: the engine emits no DEALLOCATE. */
+	bool Trim_On_Evict = true;
 
 	/* ---- class C: LMCache's own costs, measured on this rig ----
 	 *

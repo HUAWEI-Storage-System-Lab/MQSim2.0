@@ -31,11 +31,22 @@ namespace SplitFTLComponents
 	 * Round-robin at page granularity, so consecutive pages land on consecutive
 	 * SSDs and fold back to SSD 0 after SSD N-1.
 	 *
-	 * These are pure functions of (H, K, N) with no simulator state, which is what
-	 * lets the mapping be verified exhaustively rather than sampled -- see
-	 * tests/unit/test_jbof_stripe_mapping.cpp.  Validation of K and N belongs to
-	 * the builder, which refuses an impossible configuration before anything is
-	 * constructed; these functions assume it has run.
+	 * The round-robin unit is one page by default, the formula above.
+	 * DPUParameterSet::Stripe_Unit_Sectors widens it to P whole pages:
+	 *
+	 *     stripe         = system_lpa / P
+	 *     ssd_id         = stripe % N
+	 *     ssd_local_lpa  = (stripe / N) * P + system_lpa % P
+	 *
+	 * P = 1 gives the per-page formula.  Commands are still cut at every page
+	 * boundary.
+	 *
+	 * These are pure functions of (H, K, N, P) with no simulator state, which is
+	 * what lets the mapping be verified exhaustively rather than sampled -- see
+	 * tests/unit/test_jbof_stripe_mapping.cpp and
+	 * tests/unit/test_dpu_stripe_unit_mapping.cpp.  Validation of K, N and P
+	 * belongs to the builder, which refuses an impossible configuration before
+	 * anything is constructed; these functions assume it has run.
 	 */
 	struct DpuPageFragment
 	{
@@ -53,17 +64,35 @@ namespace SplitFTLComponents
 			return host_lba / (LHA_type)blocks_per_page;
 		}
 
-		static inline unsigned int SsdIdFor(LHA_type host_lba, unsigned int blocks_per_page,
-			unsigned int backend_count)
+		/* Page-level stripe, also used by StripePlacementPolicy::Resolve(). */
+		static inline unsigned int SsdIdForPage(LHA_type system_lpa, unsigned int backend_count,
+			unsigned int pages_per_stripe_unit = 1)
 		{
-			return (unsigned int)(SystemLpaFor(host_lba, blocks_per_page) % (LHA_type)backend_count);
+			const LHA_type stripe = system_lpa / (LHA_type)pages_per_stripe_unit;
+			return (unsigned int)(stripe % (LHA_type)backend_count);
+		}
+
+		static inline LHA_type BackendLpaForPage(LHA_type system_lpa, unsigned int backend_count,
+			unsigned int pages_per_stripe_unit = 1)
+		{
+			const LHA_type unit = (LHA_type)pages_per_stripe_unit;
+			const LHA_type stripe = system_lpa / unit;
+			return (stripe / (LHA_type)backend_count) * unit + system_lpa % unit;
+		}
+
+		static inline unsigned int SsdIdFor(LHA_type host_lba, unsigned int blocks_per_page,
+			unsigned int backend_count, unsigned int pages_per_stripe_unit = 1)
+		{
+			return SsdIdForPage(SystemLpaFor(host_lba, blocks_per_page), backend_count,
+				pages_per_stripe_unit);
 		}
 
 		static inline LHA_type BackendLbaFor(LHA_type host_lba, unsigned int blocks_per_page,
-			unsigned int backend_count)
+			unsigned int backend_count, unsigned int pages_per_stripe_unit = 1)
 		{
 			const LHA_type system_lpa = SystemLpaFor(host_lba, blocks_per_page);
-			const LHA_type ssd_local_lpa = system_lpa / (LHA_type)backend_count;
+			const LHA_type ssd_local_lpa = BackendLpaForPage(system_lpa, backend_count,
+				pages_per_stripe_unit);
 			const LHA_type offset_in_page = host_lba % (LHA_type)blocks_per_page;
 			return ssd_local_lpa * (LHA_type)blocks_per_page + offset_in_page;
 		}
@@ -80,7 +109,8 @@ namespace SplitFTLComponents
 		 * offset within a page is strictly less than blocks_per_page, so the number
 		 * of blocks remaining in the current page is at least one. */
 		static void Split(LHA_type start_lba, LHA_type length, unsigned int blocks_per_page,
-			unsigned int backend_count, std::vector<DpuPageFragment>& out);
+			unsigned int backend_count, std::vector<DpuPageFragment>& out,
+			unsigned int pages_per_stripe_unit = 1);
 	};
 }
 

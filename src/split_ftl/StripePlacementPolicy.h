@@ -1,14 +1,19 @@
 #ifndef STRIPEPLACEMENTPOLICY_H
 #define STRIPEPLACEMENTPOLICY_H
 
+#include "DpuPageSplitter.h"
 #include "DpuPlacementPolicy.h"
 
 namespace SplitFTLComponents
 {
-	/* Round-robin striping of system pages across the backends:
+	/* Round-robin striping of system pages across the backends, in stripe units
+	 * of P whole pages (DPUParameterSet::Stripe_Unit_Sectors):
 	 *
-	 *     backend_ssd_id = system_lpa % N
-	 *     backend_lpa    = system_lpa / N
+	 *     backend_ssd_id = (system_lpa / P) % N
+	 *     backend_lpa    = (system_lpa / (P * N)) * P + system_lpa % P
+	 *
+	 * P = 1, the default, is the per-page stripe (system_lpa % N, system_lpa / N).
+	 * The arithmetic is DpuPageSplitter's.
 	 *
 	 * Stateless, deterministic, no mapping table, no garbage-collection or
 	 * wear-levelling state, no cache, and OnComplete is a no-op.  Every backend
@@ -24,21 +29,27 @@ namespace SplitFTLComponents
 	class StripePlacementPolicy : public DpuPlacementPolicy
 	{
 	public:
-		StripePlacementPolicy(unsigned int backend_count, std::string name)
-			: backend_count_(backend_count), name_(std::move(name)) {}
+		StripePlacementPolicy(unsigned int backend_count, std::string name,
+			unsigned int pages_per_stripe_unit = 1)
+			: backend_count_(backend_count), pages_per_stripe_unit_(pages_per_stripe_unit),
+			  name_(std::move(name)) {}
 
 		DpuPlacementDecision Resolve(const DpuPlacementRequest& request) override
 		{
 			DpuPlacementDecision decision;
-			decision.Backend_ssd_id = (unsigned int)(request.System_lpa % (LHA_type)backend_count_);
-			decision.Backend_lpa = request.System_lpa / (LHA_type)backend_count_;
+			decision.Backend_ssd_id = DpuPageSplitter::SsdIdForPage(request.System_lpa,
+				backend_count_, pages_per_stripe_unit_);
+			decision.Backend_lpa = DpuPageSplitter::BackendLpaForPage(request.System_lpa,
+				backend_count_, pages_per_stripe_unit_);
 			return decision;
 		}
 
 		std::string Name() const override { return name_; }
+		unsigned int PagesPerStripeUnit() const { return pages_per_stripe_unit_; }
 
 	private:
 		unsigned int backend_count_;
+		unsigned int pages_per_stripe_unit_;
 		std::string name_;
 	};
 }
