@@ -167,12 +167,16 @@ Full detail:
 > implemented and exercised by dedicated regression suites, but it is
 > excluded from this release's mandatory core qualification.
 >
-> One generator limitation is worth knowing about if you work in this
-> area: the KV generator reuses logical addresses only once a free-space
-> reserve is crossed, so with `Trim_On_Evict=false` a workload that churns
-> addresses at high occupancy and low over-provisioning can exhaust
-> physical capacity and stop with an error instead of completing
-> (`docs/SUPPORT_AND_LIMITATIONS.md` item 11).
+> **Known limitation of the KV generator.** By default
+> (`Trim_On_Evict=true`), the generator sends a TRIM for every KV chunk
+> it evicts, so the SSD can reclaim that space. With
+> `Trim_On_Evict=false` it sends none, and it reuses a logical address
+> only after a free-space reserve is used up. Evicted data then stays
+> valid on the SSD, and garbage collection has little to reclaim. On a
+> nearly full device with little over-provisioning, the device runs out
+> of physical space and the run stops with an error instead of
+> completing. To avoid this, keep the default or raise
+> `Overprovisioning_Ratio` (`docs/SUPPORT_AND_LIMITATIONS.md` item 11).
 
 **Other known, non-blocking limitations** are written up in full in
 `docs/SUPPORT_AND_LIMITATIONS.md`. In summary:
