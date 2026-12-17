@@ -2762,14 +2762,31 @@ namespace SSD_Components
 		if (isLpaLockedForGc(stream_id, lpa)) {
 			return;
 		}
-		PPA_type ppa = domains[stream_id]->GetPpa(_idealMappingTable, stream_id, lpa);
+		AddressMappingDomain* domain = domains[stream_id];
+		/* With a cached mapping table the entry may not be in the CMT, and GetPpa and
+		 * UpdateMappingInfo assume it is.  A deallocate moves no data, so for such an LPA
+		 * it reads and clears the global mapping table directly. */
+		const bool resident = _idealMappingTable
+			|| domain->MappingEntryAccessible(_idealMappingTable, stream_id, lpa)
+			|| domain->MappingReservationInFlight(_idealMappingTable, stream_id, lpa);
+		PPA_type ppa = resident ? domain->GetPpa(_idealMappingTable, stream_id, lpa)
+			: domain->GlobalMappingTable[lpa].PPA;
 		if (ppa == NO_PPA) {
 			return;
 		}
 		NVM::FlashMemory::PhysicalPageAddress addr;
 		ppaToAddress(ppa, addr);
 		block_manager->InvalidatePage(addr);
-		domains[stream_id]->UpdateMappingInfo(_idealMappingTable, stream_id, lpa, NO_PPA, 0, 0, 0);
+		if (resident) {
+			domain->UpdateMappingInfo(_idealMappingTable, stream_id, lpa, NO_PPA, 0, 0, 0);
+		} else {
+			GMTEntryType& entry = domain->GlobalMappingTable[lpa];
+			entry.PPA = NO_PPA;
+			entry.WrittenStateBitmap = 0;
+			entry.reclaimGroupId = 0;
+			entry.reclaimUnitId = 0;
+			entry.TimeStamp = CurrentTimeStamp;
+		}
 	}
 
 	inline void AddressMappingUnitPageLevel::SetBarrierForAccessingPhysicalBlock(const NVM::FlashMemory::PhysicalPageAddress& block_address)

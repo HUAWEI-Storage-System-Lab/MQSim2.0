@@ -62,7 +62,8 @@ namespace SplitFTLComponents
 			SSD_Components::HostInterfaceBase* host_interface,
 			DataCacheBase* data_cache,
 			unsigned int core_count = 0,
-			sim_time_type processing_time_per_fragment_ns = 0);
+			sim_time_type processing_time_per_fragment_ns = 0,
+			unsigned int pages_per_stripe_unit = 1);
 		~DpuRequestEngine() override;
 
 		void ValidateSimulationConfig() override;
@@ -85,6 +86,14 @@ namespace SplitFTLComponents
 		const DpuPlacementPolicy* Policy() const { return policy_; }
 		DpuPlacementPolicy* MutablePolicy() { return policy_; }
 		LHA_type BackendCapacityInBlocks() const { return backend_capacity_in_blocks_; }
+		/* Pages per stripe unit; 1 for the default per-page stripe. */
+		unsigned int PagesPerStripeUnit() const { return pages_per_stripe_unit_; }
+		/* Backend capacity rounded down to whole stripe units. */
+		LHA_type StripedBackendCapacityInBlocks() const
+		{
+			const LHA_type unit = (LHA_type)blocks_per_page_ * (LHA_type)pages_per_stripe_unit_;
+			return unit == 0 ? 0 : (backend_capacity_in_blocks_ / unit) * unit;
+		}
 
 		/* Test seam.  Counts what the engine did, so a test can show that two
 		 * externally different modes ran through this same code rather than
@@ -117,6 +126,7 @@ namespace SplitFTLComponents
 	private:
 		unsigned int backend_count_;
 		unsigned int blocks_per_page_;
+		unsigned int pages_per_stripe_unit_;
 		LHA_type backend_capacity_in_blocks_;
 		DpuPlacementPolicy* policy_;                         // borrowed
 		DeviceManager* device_manager_;                      // borrowed

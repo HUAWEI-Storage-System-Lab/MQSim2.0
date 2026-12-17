@@ -109,6 +109,7 @@ void IOFlowKvGen::StartSimulation()
 	} else {
 		PRINT_ERROR("IO_Flow_Parameter_Set_KvGen: <Fs_Model> must be ext4 or none")
 	}
+	c.trim_on_evict = kv_.Trim_On_Evict;
 	c.alloc_granularity = kv_.Alloc_Granularity;
 	c.max_sectors_per_io = kv_.Max_IO_Sectors;
 	/* The engine's tier is sized in BYTES; the deployment reports it in tokens (vLLM's
@@ -225,6 +226,9 @@ void IOFlowKvGen::StartSimulation()
 		PRINT_ERROR("IO_Flow_Parameter_Set_KvGen (" << ID() << "): the KV generator refused "
 			"this configuration: " << error.what())
 	}
+	/* Under the GPU scheduler the flow keeps stepping the engine until the resident batch
+	 * drains, so the engine itself must hold <Limit> or those steps admit more requests. */
+	if (kv_.Gpu_Sched && kv_.Limit) w_.SetRequestLimit(kv_.Limit);
 
 	scheduleStep(1);
 }
@@ -260,8 +264,12 @@ void IOFlowKvGen::step()
 			(unsigned long long)w_.SchedPasses(), (unsigned long long)w_.SchedAdmitted(),
 			(int)w_.SchedIdle());
 	}
-	if (!workloadDone() && w_.NextEvent(ops_)) {
-		for (const IoOp& o : ops_) pending_.push_back(o);
+	/* Step the engine only once its next event is due on the simulator's clock. A wake-up
+	 * for a held op, or one moved earlier by a completion, can come before it, and stepping
+	 * then ran lookups before the device had completed the writes due earlier. scheduleStep()
+	 * always registers a wake-up no later than the engine's next event. */
+	if (!workloadDone() && engineDue(Simulator->Time()) && w_.NextEvent(ops_)) {
+		for (const IoOp& o : ops_) pending_.emplace(o.time, o);
 		generated_ops_ += ops_.size();
 	} else if (workloadDone() && !decode_flushed_) {
 		/* The SECOND half of the same defect, in engine state rather than in
@@ -283,7 +291,7 @@ void IOFlowKvGen::step()
 		 * characterization baselines cover. */
 		decode_flushed_ = true;
 		w_.FlushPendingDecode(ops_);
-		for (const IoOp& o : ops_) pending_.push_back(o);
+		for (const IoOp& o : ops_) pending_.emplace(o.time, o);
 		generated_ops_ += ops_.size();
 	}
 	submitDue(Simulator->Time());
@@ -296,17 +304,14 @@ void IOFlowKvGen::step()
  * that the device's time is not hidden. */
 void IOFlowKvGen::submitDue(sim_time_type now)
 {
-	std::stable_sort(pending_.begin(), pending_.end(),
-		[](const IoOp& a, const IoOp& b) { return a.time < b.time; });
-	size_t n = 0;
-	for (; n < pending_.size(); ++n) {
-		const IoOp& o = pending_[n];
+	auto it = pending_.begin();
+	for (; it != pending_.end(); ++it) {
+		const IoOp& o = it->second;
 		if ((sim_time_type)std::max<time_ns_t>(o.time, 0) > now) break;
 		if (o.type == OpType::DEALLOCATE) {
-			/* MQSim's Host_IO_Request_Type is READ | WRITE only -- there is no NVMe DSM in
-			 * this build -- so a trim is counted and not issued. Reported honestly rather
-			 * than dropped silently. */
+			/* The engine evicted a chunk: deallocate its extent on the device. */
 			trims_requested_++;
+			submitTrim(o);
 			continue;
 		}
 		HostIORequest* r = new HostIORequest;
@@ -338,18 +343,50 @@ void IOFlowKvGen::submitDue(sim_time_type now)
 		STAT_generated_request_count++;
 		submitIoRequest(r);
 	}
-	pending_.erase(pending_.begin(), pending_.begin() + (long)n);
+	pending_.erase(pending_.begin(), it);
+}
+
+void IOFlowKvGen::submitTrim(const IoOp& o)
+{
+	/* The engine never produces a zero-length deallocate. */
+	if (o.sectors == 0) return;
+	const std::vector<std::pair<LHA_type, unsigned int> > extents = SplitExtents(
+		start_lsa_on_device + (LHA_type)o.lba, (unsigned int)o.sectors,
+		kMaxSectorsPerHostCommand);
+	if (extents.size() > 1) trims_split_++;
+	for (const auto& e : extents) {
+		HostIORequest* r = new HostIORequest;
+		r->Type = Host_IO_Request_Type::TRIM;
+		r->Start_LBA = e.first;
+		r->LBA_count = e.second;
+		r->Arrival_time = Simulator->Time();
+		r->Enqueue_time = Simulator->Time();
+		r->Placement_Identifier.Reclaim_Group_Identifier = fdpReclaimGroupIdentifier_;
+		r->Placement_Identifier.placementHandle = fdpPlacementHandle_;
+		inflight_[r] = o;
+		trims_issued_++;
+		/* Counted in Request_Count, not in Read_/Write_Request_Count, as IOFlowTraceBased does. */
+		STAT_generated_request_count++;
+		submitIoRequest(r);
+	}
+}
+
+/* The engine's next event time, clamped at 0 like an op's stamp (sim_time_type is
+ * unsigned). Callers check HasPendingEvent() first. */
+sim_time_type IOFlowKvGen::engineNextTime() const
+{
+	return (sim_time_type)std::max<time_ns_t>(w_.NextEventTime(), 0);
+}
+
+bool IOFlowKvGen::engineDue(sim_time_type now) const
+{
+	return w_.HasPendingEvent() && engineNextTime() <= now;
 }
 
 sim_time_type IOFlowKvGen::earliestPending() const
 {
-	sim_time_type t = 0;
-	bool any = false;
-	for (const IoOp& o : pending_) {
-		const sim_time_type ot = (sim_time_type)std::max<time_ns_t>(o.time, 0);
-		if (!any || ot < t) { t = ot; any = true; }
-	}
-	return any ? t : 0;
+	if (pending_.empty()) return 0;
+	return (sim_time_type)std::max<time_ns_t>(pending_.begin()->first, 0);
 }
 
 void IOFlowKvGen::ExecuteSimulatorEvent(MQSimEngine::SimEvent* event)
@@ -371,6 +408,7 @@ void IOFlowKvGen::ExecuteSimulatorEvent(MQSimEngine::SimEvent* event)
 		return;
 	}
 	step_scheduled_ = false;
+	step_event_ = nullptr;          //the engine deletes it once this handler returns
 	/* Same boundary, on the running path.  The engine can also throw mid-run - an
 	 * object too large for its placement region does - and this handler is called
 	 * from the simulator's event loop, so an escape would unwind through the engine
@@ -386,7 +424,21 @@ void IOFlowKvGen::ExecuteSimulatorEvent(MQSimEngine::SimEvent* event)
 
 void IOFlowKvGen::scheduleStep(sim_time_type not_before)
 {
-	if (step_scheduled_) return;
+	/* A step is already registered. A completion can make the engine runnable sooner (it
+	 * frees a Max_Concurrent_Requests slot), so move the wake-up earlier if the engine's
+	 * next event now is; never later, and never a second one. */
+	if (step_scheduled_) {
+		if (workloadDone() || !w_.HasPendingEvent()) return;
+		const sim_time_type at = std::max<sim_time_type>(std::max(engineNextTime(), not_before),
+			Simulator->Time() + 1);
+		/* `at` > now, so a wake-up due now is never cancelled. IgnoreSimEvent leaves the
+		 * old event queued but skipped, as FlashChip does for suspended commands. */
+		if (at >= step_at_) return;
+		Simulator->IgnoreSimEvent(step_event_);
+		step_event_ = Simulator->RegisterSimEvent(at, this);
+		step_at_ = at;
+		return;
+	}
 	/* GENERATOR EXHAUSTION IS NOT FLOW COMPLETION, and conflating the two dropped most of
 	 * every run. workloadDone() answers "will any NEW workload be generated?" -- the replay
 	 * limit is reached, or KvWorkload::Done(). It says nothing about pending_, which holds
@@ -415,7 +467,7 @@ void IOFlowKvGen::scheduleStep(sim_time_type not_before)
 	/* The engine's own schedule decides when it runs next. Clamping forward to `now` is
 	 * only for the case where its next event is already in the past -- under admission
 	 * control a request may have arrived while every slot was busy. */
-	const time_ns_t next = w_.NextEventTime();
+	const sim_time_type next = engineNextTime();
 	/* No pending event means the engine has NOTHING it can do by itself. With the GPU
 	 * scheduler on that is the normal state whenever a pass is waiting on a restore the
 	 * device has not completed, and the only correct response is to wait: the wake-up
@@ -444,7 +496,9 @@ void IOFlowKvGen::scheduleStep(sim_time_type not_before)
 		 * thing left to act on, so their due time IS the next event. */
 		if (!w_.HasPendingEvent() || workloadDone() || due < t) t = due;
 	}
-	Simulator->RegisterSimEvent(std::max<sim_time_type>(t, Simulator->Time() + 1), this);
+	const sim_time_type at = std::max<sim_time_type>(t, Simulator->Time() + 1);
+	step_event_ = Simulator->RegisterSimEvent(at, this);
+	step_at_ = at;
 	step_scheduled_ = true;
 }
 
@@ -493,6 +547,11 @@ void IOFlowKvGen::sataConsumeIoRequest(HostIORequest* request)
 void IOFlowKvGen::finishCompletion(bool ours, const IoOp& op)
 {
 	if (!ours) return;
+	/* A deallocate changes nothing the engine waits on; count it apart from data ops. */
+	if (op.type == OpType::DEALLOCATE) {
+		trims_completed_++;
+		return;
+	}
 	completed_++;
 	const sim_time_type now = Simulator->Time();
 	if (now > (sim_time_type)op.time) {
@@ -517,9 +576,8 @@ void IOFlowKvGen::finishCompletion(bool ours, const IoOp& op)
 		}
 	}
 	/* A completion can free a concurrency slot, so the engine may now be runnable earlier
-	 * than its own next arrival. scheduleStep() is idempotent: it will not queue a second
-	 * step if one is already pending, which is what stops completions from racing the
-	 * engine ahead of the simulator. */
+	 * than its own next arrival. scheduleStep() never queues a second step; it only moves a
+	 * pending one earlier. The clock gate in step() keeps the engine behind the simulator. */
 	scheduleStep(now);
 }
 
@@ -611,7 +669,13 @@ void IOFlowKvGen::ReportResultsInXML(std::string name_prefix, Utils::XmlWriter& 
 	att("Ops_Submitted", submitted_);
 	att("Ops_Completed", completed_);
 	att("Trim_Requested", trims_requested_);
-	att("Trim_Issued", 0);
+	/* Trim_Issued counts device commands; Trim_Split the trim ops longer than one command. */
+	att("Trim_Issued", trims_issued_);
+	/* Only when trims occurred, so a run without evictions keeps its result file. */
+	if (trims_requested_ > 0) {
+		att("Trim_Split", trims_split_);
+		att("Trim_Completed", trims_completed_);
+	}
 	att("Restore_Reads_Completed", restore_count_);
 	att("Avg_Restore_Latency_ns", restore_count_ ? sum_restore_ns_ / restore_count_ : 0);
 	att("Max_Restore_Latency_ns", (uint64_t)max_restore_ns_);

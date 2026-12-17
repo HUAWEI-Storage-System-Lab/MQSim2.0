@@ -929,6 +929,19 @@ SplitFTLComponents::DPUDevice* StorageSubsystemBuilder::buildDpuStorageSubsystem
 	}
 	const unsigned int blocks_per_page = dpu_page_size_in_byte / SECTOR_SIZE_IN_BYTE;
 
+	/* The stripe unit in whole pages; 0 is the default one-page stripe.  A unit
+	 * that is not whole pages would split a page across two SSDs, so it is refused. */
+	const unsigned int stripe_unit_sectors = parameters.DPU_Configuration.Stripe_Unit_Sectors;
+	if (stripe_unit_sectors != 0 && stripe_unit_sectors % blocks_per_page != 0) {
+		PRINT_ERROR(mode_name << ": Stripe_Unit_Sectors is " << stripe_unit_sectors << " sectors, "
+			<< "which is not a whole number of " << blocks_per_page << "-sector ("
+			<< dpu_page_size_in_byte << "-byte) logical pages. The stripe unit must be 0 (one page) "
+			<< "or a positive multiple of " << blocks_per_page << ", or one page would be split "
+			<< "across two backend SSDs.")
+	}
+	const unsigned int pages_per_stripe_unit =
+		stripe_unit_sectors == 0 ? 1 : stripe_unit_sectors / blocks_per_page;
+
 	// ---- 1. host and DPU RDMA NICs, and the fabric between them -------------
 	auto* rdma_network = new Communication_Components::RDMANetwork("RDMANetwork",
 		parameters.DPU_Configuration.RDMA_Bandwidth,
@@ -1004,8 +1017,19 @@ SplitFTLComponents::DPUDevice* StorageSubsystemBuilder::buildDpuStorageSubsystem
 		PRINT_ERROR(mode_name << ": backend logical capacity is 0 after building "
 			<< parameters.SSD_Device_Count << " backend SSD(s).")
 	}
-	const LHA_type aggregate_capacity = backend_capacity * (LHA_type)parameters.SSD_Device_Count;
-	if (aggregate_capacity / (LHA_type)parameters.SSD_Device_Count != backend_capacity) {
+	/* With a stripe unit set, only whole units of each backend are addressable. */
+	LHA_type striped_backend_capacity = backend_capacity;
+	if (stripe_unit_sectors != 0) {
+		striped_backend_capacity = (backend_capacity / (LHA_type)stripe_unit_sectors)
+			* (LHA_type)stripe_unit_sectors;
+		if (striped_backend_capacity == 0) {
+			PRINT_ERROR(mode_name << ": Stripe_Unit_Sectors is " << stripe_unit_sectors << " sectors, "
+				<< "but each backend SSD holds only " << backend_capacity << " logical blocks, so not "
+				<< "even one stripe unit fits on a backend.")
+		}
+	}
+	const LHA_type aggregate_capacity = striped_backend_capacity * (LHA_type)parameters.SSD_Device_Count;
+	if (aggregate_capacity / (LHA_type)parameters.SSD_Device_Count != striped_backend_capacity) {
 		PRINT_ERROR(mode_name << ": aggregate capacity overflows -- " << parameters.SSD_Device_Count
 			<< " backends of " << backend_capacity << " logical blocks.")
 	}
@@ -1014,7 +1038,7 @@ SplitFTLComponents::DPUDevice* StorageSubsystemBuilder::buildDpuStorageSubsystem
 			PRINT_ERROR("Workload address range ends at " << config.Address_Range_End
 				<< " but the " << mode_name << " aggregate namespace holds " << aggregate_capacity
 				<< " logical blocks (" << parameters.SSD_Device_Count << " backends of "
-				<< backend_capacity << ").")
+				<< striped_backend_capacity << ").")
 		}
 	}
 
@@ -1144,7 +1168,8 @@ SplitFTLComponents::DPUDevice* StorageSubsystemBuilder::buildDpuStorageSubsystem
 
 	/* The one argument that differs between the two external modes. */
 	SplitFTLComponents::DpuPlacementPolicy* policy =
-		new SplitFTLComponents::StripePlacementPolicy(parameters.SSD_Device_Count, mode_name);
+		new SplitFTLComponents::StripePlacementPolicy(parameters.SSD_Device_Count, mode_name,
+			pages_per_stripe_unit);
 
 	auto* engine = new SplitFTLComponents::DpuRequestEngine("DPU.HostFTL",
 		parameters.SSD_Device_Count,
@@ -1155,7 +1180,8 @@ SplitFTLComponents::DPUDevice* StorageSubsystemBuilder::buildDpuStorageSubsystem
 		dpu_host_interface,
 		data_cache,
 		parameters.DPU_Configuration.DPU_Core_Count,
-		parameters.DPU_Configuration.DPU_Processing_Time_Per_Fragment_ns);
+		parameters.DPU_Configuration.DPU_Processing_Time_Per_Fragment_ns,
+		pages_per_stripe_unit);
 	Simulator->AddObject(engine);
 
 	// ---- 5. wire them together ----------------------------------------------
@@ -1178,9 +1204,16 @@ SplitFTLComponents::DPUDevice* StorageSubsystemBuilder::buildDpuStorageSubsystem
 		engine);
 	data_cache->SetUserRequestServicedTarget(dpu_host_interface);
 
+	/* Printed only when a stripe unit is set, so the default line is unchanged. */
+	std::string stripe_clause;
+	if (stripe_unit_sectors != 0) {
+		stripe_clause = ", stripe unit " + std::to_string(stripe_unit_sectors) + " sectors ("
+			+ std::to_string(pages_per_stripe_unit) + " pages)";
+	}
 	PRINT_MESSAGE(mode_name << ": " << parameters.SSD_Device_Count << " backend SSDs, "
 		<< dpu_page_size_in_byte << "-byte logical page (" << blocks_per_page
-		<< " blocks), aggregate namespace " << aggregate_capacity << " logical blocks, policy "
+		<< " blocks)" << stripe_clause << ", aggregate namespace " << aggregate_capacity
+		<< " logical blocks, policy "
 		<< policy->Name() << ", DPU DRAM staging "
 		<< (dram_mode == SplitFTLComponents::CacheMode::WRITE_BACK_CACHE ? "WRITE_BACK" : "WRITE_THROUGH")
 		<< ".")

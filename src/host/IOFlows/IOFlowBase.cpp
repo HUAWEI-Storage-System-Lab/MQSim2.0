@@ -675,8 +675,9 @@ IOFlowBase::IOFlowBase(
 		 * not only inside splitAndSubmitIoRequest -- because 0 is <= 65535 and a
 		 * zero-sector READ/WRITE would otherwise take the FAST path unexamined and reach
 		 * the device as a transfer of nothing.  TRIM is untouched: it is a deallocation
-		 * range whose zero-length semantics are TraceBased's to define, not this layer's,
-		 * and no generator in this tree emits one. */
+		 * range whose zero-length semantics are TraceBased's to define, not this layer's;
+		 * IOFlowKvGen, the one generator that emits deallocates, never sends a zero-length
+		 * one. */
 		if ((request->Type == Host_IO_Request_Type::READ
 			|| request->Type == Host_IO_Request_Type::WRITE)
 			&& request->LBA_count == 0) {

@@ -218,8 +218,10 @@ public:
 	{
 		std::vector<NVMTransactionFlash*> out;
 		for (const auto& entry : preparedOneShotBundles) {
-			out.insert(out.end(), entry.second.Transactions.begin(),
-				entry.second.Transactions.end());
+			for (const auto& held : entry.second) {
+				out.insert(out.end(), held.Transactions.begin(),
+					held.Transactions.end());
+			}
 		}
 		return out;
 	}

@@ -5,6 +5,7 @@
 #include <string>
 #include "../communication/DelayParameter.h"
 #include <cstring>
+#include <stdexcept>
 #include "../sim/Sim_Defs.h"
 
 double DPUParameterSet::RDMA_Bandwidth = 4.0;
@@ -22,6 +23,7 @@ std::string DPUParameterSet::Data_Cache_Mode = "WRITE_THROUGH";
 unsigned int DPUParameterSet::Backend_Queue_Depth = 64;
 uint16_t DPUParameterSet::Queue_Fetch_Size = 2048;//host-facing SQ consumer window of the DPU itself
 unsigned int DPUParameterSet::JBOF_Logical_Page_Size = 0;// 0 means "take the backend's page size"
+unsigned int DPUParameterSet::Stripe_Unit_Sectors = 0;// 0 means "one logical page", the per-page stripe
 unsigned int DPUParameterSet::Data_Cache_Capacity = 1073741824;
 unsigned int DPUParameterSet::Data_Cache_DRAM_Row_Size = 8192;
 unsigned int DPUParameterSet::Data_Cache_DRAM_Data_Rate = 2133;
@@ -38,6 +40,37 @@ double DPUParameterSet::Backend_PCIe_Lane_Bandwidth = 4.0;
 sim_time_type DPUParameterSet::Backend_PCIe_Propagation_Delay = Communication_Components::PCIE_PROPAGATION_DELAY_DEFAULT_NS;
 sim_time_type DPUParameterSet::Backend_CQE_Processing_Delay = 1000;//DPU completion-entry processing time, nanoseconds
 unsigned int DPUParameterSet::Backend_PCIe_Lane_Count = 4;
+
+namespace
+{
+	/* Digits only, so "-1", "1.5" or an empty value is refused, not wrapped or
+	 * truncated.  The whole-page check is the builder's. */
+	unsigned int ParseStripeUnitSectors(const std::string& text)
+	{
+		const auto first = text.find_first_not_of(" \t\r\n");
+		const auto last = text.find_last_not_of(" \t\r\n");
+		const std::string value = (first == std::string::npos)
+			? std::string()
+			: text.substr(first, last - first + 1);
+		if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos) {
+			PRINT_ERROR("Stripe_Unit_Sectors is \"" << value << "\", which is not a whole number of "
+				<< "512-byte sectors. Use 0 for the default one-page stripe, or a positive multiple "
+				<< "of the logical page size in sectors.")
+		}
+		unsigned long long parsed = 0;
+		try {
+			parsed = std::stoull(value);
+		} catch (const std::out_of_range&) {
+			parsed = ~0ULL;
+		}
+		if (parsed > 0xFFFFFFFFULL) {
+			PRINT_ERROR("Stripe_Unit_Sectors is " << value << ", which does not fit in 32 bits. A "
+				<< "stripe unit is at most one backend SSD's capacity, and the builder rejects a "
+				<< "unit larger than that anyway.")
+		}
+		return (unsigned int)parsed;
+	}
+}
 
 void DPUParameterSet::SerializeToXml(Utils::XmlWriter& xmlwriter)
 {
@@ -99,6 +132,14 @@ void DPUParameterSet::SerializeToXml(Utils::XmlWriter& xmlwriter)
 	attr = "JBOF_Logical_Page_Size";
 	val = std::to_string(JBOF_Logical_Page_Size);
 	xmlwriter.WriteAttributeString(attr, val);
+
+	/* Only when set, like DeviceParameterSet's pSLC fields, so the configuration
+	 * digest of a setup that does not use it is unchanged. */
+	if (Stripe_Unit_Sectors != 0) {
+		attr = "Stripe_Unit_Sectors";
+		val = std::to_string(Stripe_Unit_Sectors);
+		xmlwriter.WriteAttributeString(attr, val);
+	}
 
 	attr = "Data_Cache_Capacity";
 	val = std::to_string(Data_Cache_Capacity);
@@ -173,7 +214,8 @@ void DPUParameterSet::DeserializeFromXml(rapidxml::xml_node<>* node)
 		"NVMeOF_Write_Completion_Coalescing_Delay",
 		"NVMeOF_Write_Completion_Coalescing_Min_InFlight",
 		"NVMeOF_Write_Completion_Coalescing_Threshold", "Queue_Fetch_Size", "RDMA_Bandwidth",
-		"RDMA_Latency", "RDMA_MTU", "RDMA_NIC_Processing_Delay", "RDMA_Packet_Overhead"
+		"RDMA_Latency", "RDMA_MTU", "RDMA_NIC_Processing_Delay", "RDMA_Packet_Overhead",
+		"Stripe_Unit_Sectors"
 	};
 	Utils::WarnOnDuplicateXmlElements(node, "DPU_Parameter_Set", kDpuScalars);
 	bool write_processing_delay_overridden = false;
@@ -226,6 +268,9 @@ void DPUParameterSet::DeserializeFromXml(rapidxml::xml_node<>* node)
 			else if (strcmp(param->name(), "JBOF_Logical_Page_Size") == 0) {
 				std::string val = param->value();
 				JBOF_Logical_Page_Size = std::stoul(val);
+			}
+			else if (strcmp(param->name(), "Stripe_Unit_Sectors") == 0) {
+				Stripe_Unit_Sectors = ParseStripeUnitSectors(param->value());
 			}
 			else if (strcmp(param->name(), "Data_Cache_Capacity") == 0) {
 				std::string val = param->value();

@@ -1,6 +1,7 @@
 #include "DPUDevice.h"
 
 #include <algorithm>
+#include <numeric>
 #include <set>
 #include "../ssd/FTL.h"
 #include "../ssd/SSDDevice.h"
@@ -204,7 +205,11 @@ namespace SplitFTLComponents
 			 * approximation, and no silent reduction. */
 			const LHA_type backend_capacity = engine->BackendCapacityInBlocks()
 				/ (LHA_type)engine->BlocksPerPage();
-			const LHA_type aggregate_pages = backend_capacity * (LHA_type)backend_count;
+			/* Only whole stripe units of each backend are in the namespace (see the builder). */
+			const LPA_type stripe_unit_pages = (LPA_type)engine->PagesPerStripeUnit();
+			const LHA_type striped_backend_pages = engine->StripedBackendCapacityInBlocks()
+				/ (LHA_type)engine->BlocksPerPage();
+			const LHA_type aggregate_pages = striped_backend_pages * (LHA_type)backend_count;
 			const LHA_type target_pages =
 				(aggregate_pages * (LHA_type)occupancy_percent + 50) / 100;
 
@@ -262,7 +267,9 @@ namespace SplitFTLComponents
 			 * Truncating the last such unit preserves the prefix property on every
 			 * backend: within a run beginning on a multiple of N, backend b receives
 			 * backend pages base/N, base/N + 1, ... contiguously, so a short run
-			 * leaves each backend a prefix, never a hole. */
+			 * leaves each backend a prefix, never a hole.  With a stripe unit of P pages
+			 * the run is lcm(unit, P) * N pages, which keeps the same property; P = 1
+			 * gives unit * N. */
 			LPA_type backend_unit_pages = backend_ssds_[0]->PreconditioningUnitPages();
 			for (unsigned int i = 1; i < backend_count; i++) {
 				const LPA_type other = backend_ssds_[i]->PreconditioningUnitPages();
@@ -276,7 +283,8 @@ namespace SplitFTLComponents
 			if (backend_unit_pages == 0) {
 				PRINT_ERROR("A backend reported a preconditioning placement unit of zero pages.")
 			}
-			const LPA_type aggregate_unit_pages = backend_unit_pages * (LPA_type)backend_count;
+			const LPA_type stripe_lcm_pages = std::lcm(backend_unit_pages, stripe_unit_pages);
+			const LPA_type aggregate_unit_pages = stripe_lcm_pages * (LPA_type)backend_count;
 			const LPA_type usable_units = aggregate_pages / aggregate_unit_pages;
 			const LPA_type target_units =
 				(target_pages + aggregate_unit_pages - 1) / aggregate_unit_pages;

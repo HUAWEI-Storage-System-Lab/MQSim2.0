@@ -28,9 +28,13 @@
 //      re-selection from whatever the buffers hold later, not a merge with
 //      transactions that arrived in the meantime, not a re-split.
 //   3. CARDINALITY -- a die holding a prepared bundle is skipped by fresh
-//      selection, so a second bundle for that die is never built.  This is the
-//      invariant that lets the hold be a single slot per die rather than a
-//      queue, so it is asserted rather than assumed.
+//      selection, so fresh work never builds a second bundle for that die.
+//   4. QUEUEING -- a second bundle CAN still reach the hold through nested
+//      dispatch on the same die (outer and nested call both select the die
+//      before either holds; see preparedOneShotBundles in TSUBase.h).  Host
+//      TRIMs from KvGen reached that path end to end, where it used to stop
+//      the run with PRINT_ERROR.  Both bundles must be kept and issued one at
+//      a time, in hold order, as the die frees.
 //
 // It also asserts that the wordline is NOT sealed a second time on the retry:
 // re-sealing is the one thing the prepared bundle exists to avoid.
@@ -219,14 +223,26 @@ public:
 	// own.
 	using TSUBase::handleChipIdleSignal;
 
-	std::size_t HeldBundleCount() const { return preparedOneShotBundles.size(); }
+	using TSUBase::holdPreparedOneShotBundle;
+	using TSUBase::ChipDieKey;
+
+	std::size_t HeldBundleCount() const
+	{
+		std::size_t n = 0;
+		for (const auto& entry : preparedOneShotBundles) {
+			n += entry.second.size();
+		}
+		return n;
+	}
 
 	std::vector<NVMTransactionFlash*> HeldTransactions() const
 	{
 		std::vector<NVMTransactionFlash*> out;
 		for (const auto& entry : preparedOneShotBundles) {
-			out.insert(out.end(), entry.second.Transactions.begin(),
-				entry.second.Transactions.end());
+			for (const auto& held : entry.second) {
+				out.insert(out.end(), held.Transactions.begin(),
+					held.Transactions.end());
+			}
 		}
 		return out;
 	}
@@ -430,6 +446,57 @@ int main()
 
 	check(rig.controller.CommandsSentToBusyDie == 0,
 		"across the whole lifecycle, no command was ever issued to a busy die");
+
+	// ---- Two bundles held for one die (nested same-die dispatch). ------------
+	// Reached through the production hold entry, the one both the outer and the
+	// nested dispatch call.  The bundles are sealed already, so neither may be
+	// dropped or merged; they go out one per die-free signal, oldest first.
+	rig.controller.Commands.clear();
+	rig.controller.DieFree = false;
+	const unsigned long holdsBefore = rig.tsu.preparedOneShotHolds;
+	const unsigned long issuesBefore = rig.tsu.preparedOneShotIssues;
+	std::vector<NVMTransactionFlashWR*> nestedA;
+	std::vector<NVMTransactionFlashWR*> nestedB;
+	for (unsigned int p = 0; p < kBundleSize; p++) {
+		nestedA.push_back(makeWrite(/*plane*/ 2, /*block*/ 1, /*page*/ p));
+		nestedB.push_back(makeWrite(/*plane*/ 3, /*block*/ 1, /*page*/ p));
+	}
+	std::list<NVMTransactionFlash*> bundleA(nestedA.begin(), nestedA.end());
+	std::list<NVMTransactionFlash*> bundleB(nestedB.begin(), nestedB.end());
+	const TsuProbe::ChipDieKey die0 = { 0, 0, 0 };
+	rig.tsu.holdPreparedOneShotBundle(die0, bundleA);
+	rig.tsu.holdPreparedOneShotBundle(die0, bundleB);
+
+	check(rig.tsu.HeldBundleCount() == 2 && rig.tsu.preparedOneShotHolds == holdsBefore + 2,
+		"a second bundle held for the same die is queued behind the first, not "
+		"rejected and not written over it",
+		"held=" + std::to_string(rig.tsu.HeldBundleCount()));
+
+	std::vector<NVMTransactionFlash*> heldBoth = rig.tsu.HeldTransactions();
+	std::vector<NVMTransactionFlash*> expectBoth(nestedA.begin(), nestedA.end());
+	expectBoth.insert(expectBoth.end(), nestedB.begin(), nestedB.end());
+	check(heldBoth == expectBoth,
+		"both held bundles keep their own transactions, in hold order");
+
+	rig.controller.DieFree = true;
+	TsuProbe::handleChipIdleSignal(&rig.tsu, &rig.controller.chip);
+	check(rig.controller.Commands.size() == 1
+		&& rig.controller.Commands[0] == std::vector<NVMTransactionFlash*>(nestedA.begin(), nestedA.end()),
+		"the first die-free signal issues the older bundle alone, unchanged",
+		std::to_string(rig.controller.Commands.size()) + " command(s)");
+	check(rig.tsu.HeldBundleCount() == 1,
+		"the younger bundle is still held after the first issue");
+
+	TsuProbe::handleChipIdleSignal(&rig.tsu, &rig.controller.chip);
+	check(rig.controller.Commands.size() == 2
+		&& rig.controller.Commands[1] == std::vector<NVMTransactionFlash*>(nestedB.begin(), nestedB.end()),
+		"the next die-free signal issues the younger bundle, unchanged",
+		std::to_string(rig.controller.Commands.size()) + " command(s)");
+	check(rig.tsu.HeldBundleCount() == 0
+		&& rig.tsu.preparedOneShotIssues == issuesBefore + 2,
+		"nothing is left held and each bundle was issued exactly once");
+	check(rig.controller.CommandsSentToBusyDie == 0,
+		"the queued bundles never went to a busy die");
 
 	std::cout << "RESULT: " << (failures == 0 ? "PASS" : "FAIL") << std::endl;
 	return failures == 0 ? 0 : 1;

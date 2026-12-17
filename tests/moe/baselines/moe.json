@@ -29,7 +29,7 @@
       "tiny": "moe_tiny.jsonl",
       "two_layers": "moe_two_layers.jsonl"
     },
-    "physical_digest": "4e42c2cc48f65eba",
+    "physical_digest": "60dc0050d96edde3",
     "ssdconfig_sha256": "59d5db43d294cbddb97006e35a576288373ad97db8c87bb7c08f1d11317e16c1",
     "trace_sha256": {
       "moe_concurrency.jsonl": "3f7381bf2fe66b2298ffb920ac08ada34ad8d7a3312afb7e5b1a1d770f7030f1",
@@ -98,6 +98,6 @@
     "commands": "204",
     "fetch_count": 12,
     "fetch_identity_sha256": "fe63e8a854c5c01cc4ccd8891711acc2ebfb98e834ca9eca593b963f2983db28",
-    "steps_csv_sha256": "636096211a6eaeb7d3c4c8c43f0d7b62f8cbdaccaf500bb379ec3ae87ab7a8fa"
+    "steps_csv_sha256": "b1b42bfbb26f02d68570fced6f55ad016158b44a758feb68df112e68dd4cadf8"
   }
 }

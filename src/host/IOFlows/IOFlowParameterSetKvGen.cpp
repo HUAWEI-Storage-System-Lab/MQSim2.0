@@ -46,7 +46,7 @@ static const std::set<std::string>& kvGenOwnElements()
 	static const std::set<std::string> own = {
 		"Trace", "Trace_Format", "Trace_Time_Unit", "Arrival_Model", "Block_Tokens",
 		"Time_Scale", "Limit", "Model", "Bytes_Per_Token", "Retain_GB", "Eviction",
-		"Alloc_Granularity", "Max_IO_Sectors", "Fs_Model", "Gpu_Tier_Tokens",
+		"Alloc_Granularity", "Max_IO_Sectors", "Fs_Model", "Gpu_Tier_Tokens", "Trim_On_Evict",
 		"Dispatch_Put_us", "Unlink_Overhead_us", "Unlink_mbps", "Read_Svc_Overhead_us",
 		"Read_Svc_Bandwidth_mbps", "IO_Threads", "Max_Concurrent_Requests",
 		"Saturate_Admission", "Prefill_Fixed_ms", "Prefill_Tok_Per_s", "Tpot_ms",
@@ -83,6 +83,7 @@ void IOFlowParameterSetKvGen::DeserializeFromXml(rapidxml::xml_node<>* node)
 		else if (strcmp(n, "Max_IO_Sectors") == 0)        Max_IO_Sectors = IOFlowParameterSetSynthetic::ParseUnsigned32("Max_IO_Sectors", v);
 		else if (strcmp(n, "Fs_Model") == 0)              Fs_Model = v;
 		else if (strcmp(n, "Gpu_Tier_Tokens") == 0)       Gpu_Tier_Tokens = (unsigned long)IOFlowParameterSetSynthetic::ParseUnsigned64("Gpu_Tier_Tokens", v);
+		else if (strcmp(n, "Trim_On_Evict") == 0)         Trim_On_Evict = ParseBoolean("Trim_On_Evict", v);
 		else if (strcmp(n, "Dispatch_Put_us") == 0)        Dispatch_Put_us = ParseNonNegativeDouble("Dispatch_Put_us", v);
 		else if (strcmp(n, "Unlink_Overhead_us") == 0)     Unlink_Overhead_us = ParseNonNegativeDouble("Unlink_Overhead_us", v);
 		else if (strcmp(n, "Unlink_mbps") == 0)            Unlink_mbps = ParseNonNegativeDouble("Unlink_mbps", v);

@@ -17,10 +17,12 @@ namespace SplitFTLComponents
 		SSD_Components::HostInterfaceBase* host_interface,
 		DataCacheBase* data_cache,
 		unsigned int core_count,
-		sim_time_type processing_time_per_fragment_ns)
+		sim_time_type processing_time_per_fragment_ns,
+		unsigned int pages_per_stripe_unit)
 		: HostFTLBase(id, data_cache),
 		  backend_count_(backend_count),
 		  blocks_per_page_(blocks_per_page),
+		  pages_per_stripe_unit_(pages_per_stripe_unit),
 		  backend_capacity_in_blocks_(backend_capacity_in_blocks),
 		  policy_(policy),
 		  device_manager_(device_manager),
@@ -44,6 +46,9 @@ namespace SplitFTLComponents
 		}
 		if (blocks_per_page_ == 0) {
 			PRINT_ERROR("DPU request engine " << ID() << " was given a logical page of zero blocks.")
+		}
+		if (pages_per_stripe_unit_ == 0) {
+			PRINT_ERROR("DPU request engine " << ID() << " was given a stripe unit of zero pages.")
 		}
 		if (policy_ == nullptr || device_manager_ == nullptr || host_interface_ == nullptr) {
 			PRINT_ERROR("DPU request engine " << ID() << " is missing its policy, device manager or "
@@ -125,7 +130,7 @@ namespace SplitFTLComponents
 
 		std::vector<DpuPageFragment> fragments;
 		DpuPageSplitter::Split(request->Start_LBA, (LHA_type)request->sizeInSectors,
-			blocks_per_page_, backend_count_, fragments);
+			blocks_per_page_, backend_count_, fragments, pages_per_stripe_unit_);
 
 		/* Build every child before dispatching any of them.  The outstanding count
 		 * has to be complete before the first completion can arrive: a backend
@@ -311,6 +316,12 @@ namespace SplitFTLComponents
 		attr = "Blocks_Per_Page";
 		val = std::to_string(blocks_per_page_);
 		xmlwriter.WriteAttributeStringInline(attr, val);
+		/* Only when wider than a page, so per-page result files are unchanged. */
+		if (pages_per_stripe_unit_ > 1) {
+			attr = "Stripe_Unit_Sectors";
+			val = std::to_string((unsigned long long)pages_per_stripe_unit_ * blocks_per_page_);
+			xmlwriter.WriteAttributeStringInline(attr, val);
+		}
 		attr = "Host_Requests";
 		val = std::to_string(counters_.Host_requests);
 		xmlwriter.WriteAttributeStringInline(attr, val);

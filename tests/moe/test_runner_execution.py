@@ -54,7 +54,7 @@ class Result:
 
 RESULT_DOC = """<?xml version="1.0" encoding="us-ascii"?>
 <Execution_Results>
-  <Physical_Configuration_Provenance Digest="4e42c2cc48f65eba"
+  <Physical_Configuration_Provenance Digest="60dc0050d96edde3"
     Digest_Algorithm="FNV-1a-64" Schema_Version="mqsim.physical-config/1"
     Scope="storage-subsystem-parameter-set"/>
   <Steps_Executed>2</Steps_Executed>
@@ -176,7 +176,7 @@ def main() -> int:
                 "I: a physical digest other than the expected one is rejected")
         r.check(moe.physical_digest(good["result_xml"])
                 == good["record"]["observed"]["physical_digest"]
-                == "4e42c2cc48f65eba",
+                == "60dc0050d96edde3",
                 "I: and the digest compared is the one read from THIS run's result")
 
         # ---- J. a correct execution ------------------------------------------

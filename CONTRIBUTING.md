@@ -156,7 +156,7 @@ it or marking it experimental to avoid showing a failure.
 ```bash
 $ make test                # mandatory core regression (unit+NVMe+ZNS+storage)
 $ make test-examples        # the 12 qualified core research examples
-$ make test-experimental     # KV + MoE qualification (known outstanding failures)
+$ make test-experimental     # KV + MoE qualification
 $ make test-all               # everything
 ```
 

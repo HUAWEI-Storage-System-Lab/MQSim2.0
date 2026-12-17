@@ -53,6 +53,11 @@ DRAIN_TINY = HERE / "traces" / "drain_tiny.jsonl"        # 8 whole blocks
 DRAIN_ZERO = HERE / "traces" / "drain_zero_ops.jsonl"    # 1 partial block, skipped
 DRAIN_BURST = HERE / "traces" / "drain_burst.jsonl"      # 512 whole blocks
 SSDCONFIG_SHALLOW = HERE / "ssdconfig-shallow-queue.xml"  # IO_Queue_Depth 16
+# Engine-clock fixture.  Request 0 at t=0 writes an 8-block prefix; request 1 at
+# t=1 s reuses all 8 and adds a ninth.  A second is several orders of magnitude
+# longer than the device needs for eight 4 KiB writes, so every prefix block MUST
+# be readable by the time request 1 looks it up.
+CLOCK_REUSE = HERE / "traces" / "clock_reuse.jsonl"
 
 SECTOR = 512
 
@@ -361,7 +366,7 @@ def kvgen_xml(*, limit=6, block_tokens=512, max_io=1024, retain_gb=1.0,
               eviction="LRU", gpu_tokens=0, concurrent=4, fs="none",
               trace: Path | None = None, gpu_sched=False, sched_kv_tokens=500000,
               latency_out="", bytes_per_token=0, dispatch_put_us=None,
-              save_decode_cache=False) -> str:
+              save_decode_cache=False, immediate_visibility=None) -> str:
     # Bytes_Per_Token overrides the model geometry, which is how a fixture gets
     # blocks small enough to be one device command each.  Dispatch_Put_us is the
     # per-put dispatcher cost that stamps successive blocks later and later; it
@@ -374,6 +379,11 @@ def kvgen_xml(*, limit=6, block_tokens=512, max_io=1024, retain_gb=1.0,
         extra += f"\n\t\t\t<Dispatch_Put_us>{dispatch_put_us}</Dispatch_Put_us>"
     if save_decode_cache:
         extra += "\n\t\t\t<Save_Decode_Cache>true</Save_Decode_Cache>"
+    # Emitted only when asked for, so every pre-existing fixture's workload (and
+    # therefore its recorded workload identity) is byte-identical to before.
+    if immediate_visibility is not None:
+        extra += ("\n\t\t\t<Immediate_Visibility>"
+                  f"{'true' if immediate_visibility else 'false'}</Immediate_Visibility>")
     return f"""<?xml version="1.0" encoding="us-ascii"?>
 <MQSim_IO_Scenarios>
 	<IO_Scenario>
@@ -1108,6 +1118,24 @@ def test_kvgen(binary: Path, root: Path, r: Result) -> dict:
         csv_path = sched["dir"] / "kvgen_latency.csv"
         rows = read_csv(csv_path)
         r.check(bool(rows), "KvGen S: the per-request TTFT/TPOT CSV is written")
+        # <Limit> under Gpu_Sched.  The flow keeps stepping the engine until the
+        # scheduler's batch drains, and before the engine held the limit every
+        # step could admit another request: this fixture (Limit 6) admitted and
+        # reported 10, until the batch drained.  The premise is checked too, or
+        # a trace no longer than the limit would make the bound vacuous.
+        trace_requests = sum(1 for ln in TRACE.read_text().splitlines() if ln.strip())
+        r.check(trace_requests > limit,
+                "KvGen S: the trace is longer than Limit, so the next checks can fail",
+                f"trace {trace_requests} requests, limit {limit}")
+        admitted = xml_field(sx, "Sched_Admitted")
+        replayed = xml_field(sx, "Requests_Replayed")
+        r.check(admitted == str(limit) and replayed == str(limit),
+                "KvGen S: <Limit> bounds the GPU scheduler -- exactly Limit requests "
+                "are replayed and admitted",
+                f"limit {limit}, replayed {replayed}, admitted {admitted}")
+        r.check(len(rows) == limit,
+                "KvGen S: and the latency CSV has one row per admitted request, no more",
+                f"limit {limit}, rows {len(rows)}")
         if rows:
             r.check(all(float(q["ttft_sched_ms"]) > 0 for q in rows),
                     "KvGen S: every row carries a positive TTFT")
@@ -1176,7 +1204,8 @@ def kvgen_counters(run: dict) -> dict:
     if not x:
         return {}
     keys = ("Ops_Generated", "Ops_Pending_At_End", "Ops_Submitted", "Ops_Completed",
-            "Trim_Requested", "Request_Count", "Read_Request_Count",
+            "Trim_Requested", "Trim_Issued", "Trim_Completed", "Request_Count",
+            "Read_Request_Count",
             "Write_Request_Count", "Requests_Replayed", "Block_Refs", "Blocks_Written",
             "Blocks_Evicted")
     out = {}
@@ -1191,16 +1220,23 @@ def kvgen_counters(run: dict) -> dict:
 def check_accounting(r: Result, c: dict, label: str) -> None:
     """Part 9.  The mapping between the four accounting levels is exact.
 
-    One engine IoOp becomes either one submitted HostIORequest, or - for
-    OpType::DEALLOCATE, which this build cannot issue because
-    Host_IO_Request_Type has no DSM - one counted trim.  Nothing else may
-    consume an operation, so a clean run satisfies
+    One engine IoOp becomes either one submitted data HostIORequest, or - for
+    OpType::DEALLOCATE - one counted trim, issued to the device as Trim_Issued
+    deallocate commands (more than one only when the extent exceeds the 65,535
+    sector NLB limit).  Nothing else may consume an operation, so a clean run
+    satisfies
 
         Ops_Generated == Ops_Submitted + Trim_Requested + Ops_Pending_At_End
 
-    with Ops_Pending_At_End zero.  Splitting happens INSIDE the engine
-    (max_sectors_per_io), so the adapter's levels are one-to-one and this is a
-    true equality rather than a documented inequality.
+    with Ops_Pending_At_End zero.  Data splitting happens INSIDE the engine
+    (max_sectors_per_io), so the adapter's data levels are one-to-one and this
+    is a true equality rather than a documented inequality.
+
+    Request_Count counts every host command, deallocates included, and
+    Read_/Write_Request_Count count neither -- the contract IOFlowTraceBased
+    already follows -- so Request_Count == Ops_Submitted + Trim_Issued and the
+    read/write split sums to Ops_Submitted.  Until trims were issued
+    Trim_Issued was always 0 and these reduced to the older equalities.
     """
     if not c:
         r.skip(f"{label}: accounting", "the run produced no result file")
@@ -1216,13 +1252,21 @@ def check_accounting(r: Result, c: dict, label: str) -> None:
     r.check(c["Ops_Submitted"] == c["Ops_Completed"],
             f"{label}: every submitted operation was serviced",
             f"{c['Ops_Submitted']} vs {c['Ops_Completed']}")
-    r.check(c["Request_Count"] == c["Ops_Submitted"],
+    trims_issued = c["Trim_Issued"] if isinstance(c.get("Trim_Issued"), int) else 0
+    r.check(c["Request_Count"] == c["Ops_Submitted"] + trims_issued,
             f"{label}: Request_Count agrees with the flow's own submission count",
-            f"{c['Request_Count']} vs {c['Ops_Submitted']}")
-    r.check(c["Read_Request_Count"] + c["Write_Request_Count"] == c["Request_Count"],
-            f"{label}: the read/write split sums to the total",
+            f"{c['Request_Count']} vs {c['Ops_Submitted']}+{trims_issued}")
+    r.check(c["Read_Request_Count"] + c["Write_Request_Count"] == c["Ops_Submitted"],
+            f"{label}: the read/write split sums to the data commands",
             f"{c['Read_Request_Count']}+{c['Write_Request_Count']}"
-            f" vs {c['Request_Count']}")
+            f" vs {c['Ops_Submitted']}")
+    if c.get("Trim_Requested"):
+        r.check(trims_issued >= c["Trim_Requested"],
+                f"{label}: every requested trim reached the device",
+                f"issued {trims_issued} commands for {c['Trim_Requested']} trims")
+        r.check(c.get("Trim_Completed") == trims_issued,
+                f"{label}: every issued deallocate completed",
+                f"{c.get('Trim_Completed')} vs {trims_issued}")
 
 
 def test_kvgen_drain(binary: Path, root: Path, r: Result) -> None:
@@ -1375,6 +1419,76 @@ def test_kvgen_drain(binary: Path, root: Path, r: Result) -> None:
             "than a characterization result", f"[{bad['status']}]")
 
 
+def test_kvgen_clock(binary: Path, root: Path, r: Result) -> None:
+    """The engine runs on the simulator's clock, never ahead of it.
+
+    IOFlowKvGen::step() used to advance the engine to its next event on EVERY
+    wake-up, and the flow is also woken whenever a held (future-stamped) write
+    falls due.  Request 0's eight prefix puts are stamped 86 us apart, so the
+    first such wake-up, at ~86 us, processed request 1's arrival -- stamped one
+    second later -- while seven of the eight prefix writes had not even been
+    submitted.  Under the default ON_COMPLETION visibility those blocks were
+    never-completed misses: the parent revision reports 1 hit and 1 restore read
+    here, against 8 and 8 under IMMEDIATE visibility.
+
+    The IMMEDIATE run is the control: there a hit does not depend on write
+    completions, so it reports what the trace's reuse is.  With the engine
+    correctly clocked, a second is ample for the device, and the default
+    visibility must reproduce the control exactly.
+    """
+    case = dict(limit=2, block_tokens=8, bytes_per_token=512, max_io=1024,
+                trace=CLOCK_REUSE, concurrent=4)
+    dev = run_flow(binary, kvgen_xml(**case), root / "clock_dev")
+    imm = run_flow(binary, kvgen_xml(**case, immediate_visibility=True), root / "clock_imm")
+    ran(r, "KvGen clock (ON_COMPLETION)", dev)
+    ran(r, "KvGen clock (IMMEDIATE control)", imm)
+    cd, ci = kvgen_counters(dev), kvgen_counters(imm)
+    check_accounting(r, cd, "KvGen clock")
+    check_accounting(r, ci, "KvGen clock control")
+    if not (cd and ci):
+        r.check(False, "KvGen clock: both runs produced a result file")
+        return
+
+    def field(run: dict, tag: str) -> int:
+        v = xml_field(run["result_xml"], tag)
+        return int(v) if v is not None and v.isdigit() else -1
+
+    r.check(ci["Requests_Replayed"] == 2 and field(imm, "Block_Hits") == 8
+            and ci["Read_Request_Count"] == 8,
+            "KvGen clock control: under IMMEDIATE visibility the fixture's 8-block "
+            "prefix is reused and restored",
+            f"replayed={ci['Requests_Replayed']} hits={field(imm, 'Block_Hits')} "
+            f"reads={ci['Read_Request_Count']}")
+    hits = field(dev, "Block_Hits")
+    r.check(hits == 8 and cd["Read_Request_Count"] == 8,
+            "KvGen clock: a prefix written one second earlier is hit and restored "
+            "under the default ON_COMPLETION visibility (1 hit, 1 read before the "
+            "engine was gated on the simulator's clock)",
+            f"hits={hits} reads={cd['Read_Request_Count']}")
+    never, unreadable = field(dev, "Miss_Never_Completed"), field(dev, "Miss_Unreadable")
+    r.check(never == 0 and unreadable == 0,
+            "KvGen clock: no lookup sees a block whose write the device has not yet "
+            "been given time to complete",
+            f"Miss_Never_Completed={never} Miss_Unreadable={unreadable}")
+    same = all(cd[k] == ci[k] for k in ("Read_Request_Count", "Write_Request_Count",
+                                         "Blocks_Written", "Bytes_Transferred"))
+    r.check(same,
+            "KvGen clock: ON_COMPLETION reproduces the IMMEDIATE control's device "
+            "work exactly when the device keeps up",
+            json.dumps({k: [cd[k], ci[k]] for k in ("Read_Request_Count",
+                        "Write_Request_Count", "Blocks_Written", "Bytes_Transferred")}))
+
+    # No busy loop: holding the engine back until its event is due must cost a
+    # handful of wake-ups, not one per nanosecond of the one-second gap.
+    probe = run_flow(binary, kvgen_xml(**case), root / "clock_steps",
+                     env=dict(os.environ, KVGEN_DEBUG_EVERY="1"))
+    ran(r, "KvGen clock (wake-ups)", probe)
+    steps = probe["stderr"].count("[kvgen step ")
+    r.check(0 < steps <= 64,
+            "KvGen clock: gating the engine on the clock takes a small, bounded "
+            "number of wake-ups", f"wake-ups={steps} (17 commands over 1 s)")
+
+
 def main() -> int:
     global RUN_TIMEOUT_S
     ap = argparse.ArgumentParser(description="KV flow correctness and characterization")
@@ -1410,6 +1524,8 @@ def main() -> int:
         gen = test_kvgen(binary, root, r)
         print("\n-- IOFlowKvGen end-of-workload drain (Stage 5E.2) -----------------")
         test_kvgen_drain(binary, root, r)
+        print("\n-- IOFlowKvGen engine clock ---------------------------------------")
+        test_kvgen_clock(binary, root, r)
 
         # ---- characterization baselines (Part 8) ----
         print("\n-- characterization baselines -------------------------------------")

@@ -206,7 +206,10 @@ def main() -> int:
         if r.check(res["rc"] == 0 and res["xml"] is not None,
                    "unsplit KvGen run completes cleanly", f"rc={res['rc']}"):
             xml = res["xml"]
-            logical = num(xml, "Request_Count")
+            # Write requests, not Request_Count: KvGen evictions are deallocates
+            # (Trim_On_Evict), which count in Request_Count but issue no write
+            # command (docs/OUTPUT_REFERENCE.md).
+            logical = num(xml, "Write_Request_Count")
             phys_sub = num(xml, "Physical_Commands_Submitted_Write")
             phys_comp = num(xml, "Physical_Commands_Completed_Write")
             logical_bytes = num(xml, "Bytes_Transferred_Write")

@@ -72,8 +72,8 @@ suite in the run.
 | `make test-storage` | 58 `tests/storage/*.py` scripts | core | ~15-30 min |
 | `make test-examples` | the 12 qualified core research examples, each one's own semantics (see §5a) | core | ~5-10 min |
 | `make test-examples-reference` | **explicit only** — re-runs the same 12 examples and requires an exact field-for-field match against each one's committed `results.csv` | core, not run by `make test`/`test-all` | ~5-10 min |
-| `make test-experimental` | KV + MoE qualification + their harness meta-tests | **EXPERIMENTAL — known outstanding failures, see §8** | ~2-6 hours |
-| `make test-all` | `test` + `test-examples` + `test-experimental` | everything | hours; **may legitimately fail** on known experimental issues (see §8) -- the historical core findings in §9 are already resolved and do not recur |
+| `make test-experimental` | KV + MoE qualification + their harness meta-tests | **EXPERIMENTAL**, see §8 | ~2-6 hours |
+| `make test-all` | `test` + `test-examples` + `test-experimental` | everything | hours; see §8 -- the historical core findings in §9 are already resolved and do not recur |
 | `make test-sanitize` | bounded ASan/UBSan/LSan matrix | **Linux only** — non-zero diagnostic on any other platform | varies |
 
 `tests/build/test_inventory.json` is the machine-readable source of
@@ -274,28 +274,13 @@ not run. **Linux sanitizer qualification has been completed** for the
 matrix described above — see `docs/SUPPORT_AND_LIMITATIONS.md` for the
 qualification outcome and the one defect it found and fixed.
 
-## 8. Known experimental KV/MoE failures
+## 8. Experimental KV/MoE suites
 
-`make test-experimental` (and therefore `make test-all`) currently fails,
-honestly and expectedly, for reasons already fully investigated and
-accepted — not new defects, and not fixed by this infrastructure:
-
-- **Stale frozen characterization baselines.** The accepted configured-seed-
-  isolation fix changed what `Physical_Configuration_Provenance`'s digest
-  records (the literal configured seed, not a post-consumption residual) —
-  an intentional, accepted, documented consequence. Every KV/MoE test or
-  meta-test that hardcodes an older digest value now fails on that one
-  comparison. See `docs/SUPPORT_AND_LIMITATIONS.md` item 2 for the full
-  detail.
-- **A genuine, pre-existing KvGen prefix-restoration finding**
-  (`KvGen B/C/E: a reused prefix produces restore reads`, reporting
-  `reads=0`) — confirmed real and confirmed to predate the configured-seed
-  fix, not caused by it. Not repaired; a dedicated follow-up is
-  recommended. See `docs/SUPPORT_AND_LIMITATIONS.md` item 3 for the full
-  detail.
-
-None of this blocks the **core** release: `make test` never runs any of
-these suites.
+`make test-experimental` (and therefore `make test-all`) runs the KV and
+MoE suites. They pass with no failures. The earlier failures (stale
+characterization baselines, and the `KvGen B/C/E` reused-prefix check)
+are resolved; see `docs/SUPPORT_AND_LIMITATIONS.md` items 2 and 3.
+`make test` never runs these suites.
 
 ## 9. Resolved core findings (historical; all four now pass)
 
@@ -311,7 +296,7 @@ a current caveat.
   (an explicit simulator `ERROR:` after 564/9360 requests never reached a
   terminal state — confirmed not a timeout artifact, reproduced completing
   naturally in ~300s with that real error). Root cause established: the
-  experimental KV generator never issues real TRIM commands and its
+  experimental KV generator then issued no TRIM commands and its
   allocator's address-reuse is reserve-gated, so this specific replay
   genuinely never creates any reclaimable garbage — confirmed directly via
   the FTL's own per-block invalid-page census (zero anywhere), and

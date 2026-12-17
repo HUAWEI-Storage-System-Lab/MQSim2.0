@@ -263,24 +263,18 @@ backend as every other feature above, for AI-storage research.
 **Config / supported configs**: `tests/kv/run_tests.py`,
 `tests/moe/run_tests.py`; see `tests/kv/baselines/
 kvgen_baseline_provenance.md` for baseline provenance.
-**Known characterization-digest drift (not a functional defect)**: two
-KV whole-result-XML SHA-256 digests (`kvgen`, `kvsession`) and one MoE
-`steps_csv` digest are stale relative to the TSU reentrant-seal ownership
-fix's intentional timing change; every functional field (bytes transferred,
-commands, request counts) is byte-identical to the recorded baseline — see
-`docs/SUPPORT_AND_LIMITATIONS.md` item 2.
-**Known pre-existing failure**: `KvGen B/C/E: a reused prefix produces
-restore reads` always fails (`Read_Request_Count=0` where the test expects
-reads) — confirmed pre-existing on an unmodified baseline that predates
-the DPU/HostFTL execution model entirely, unrelated
-to any feature in this document; see `docs/SUPPORT_AND_LIMITATIONS.md` item 3.
-**Known generator design limitation**: the KvGen generator never issues
-real TRIM commands and gates logical-address-space reuse behind a
-free-space reserve threshold, so a sufficiently address-churny, high-
-occupancy, low-overprovisioning KvGen workload can exhaust physical
-capacity and correctly, loudly stall rather than complete — not a
-GC/CMT/mapping/scheduling defect; see `docs/SUPPORT_AND_LIMITATIONS.md`
-item 11.
+The KV and MoE suites run with no failures; the earlier digest drift and
+the `KvGen B/C/E` reused-prefix failure are resolved (see
+`docs/SUPPORT_AND_LIMITATIONS.md` items 2 and 3).
+**Known generator design limitation**: the KvGen generator gates
+logical-address-space reuse behind a free-space reserve threshold. It
+deallocates every evicted chunk on the device (`Trim_On_Evict`, default
+`true`; checked by `tests/storage/test_kvgen_trim_gc.py`), so GC can
+reclaim evicted space; with `Trim_On_Evict=false` a sufficiently
+address-churny, high-occupancy, low-overprovisioning KvGen workload can
+exhaust physical capacity and correctly, loudly stall rather than
+complete — not a GC/CMT/mapping/scheduling defect; see
+`docs/SUPPORT_AND_LIMITATIONS.md` item 11.
 **Model fidelity**: KV/MoE workload *shape* (key/request distributions,
 expert-routing patterns) is a generator-level characteristic; the backend storage-timing fidelity
 for KV/MoE requests is the same NAND/FTL model used by every other feature
@@ -309,10 +303,13 @@ disposition of each.
 **Known risk, not yet fixed**: `CheckGcRequired`'s `RANDOM`/`RANDOM_P`/
 `RANDOM_PP` candidate-draw loops are bounded to one pass over the
 plane's blocks (`repeat++ < block_no_per_plane`) and return whatever
-the last draw was if no safe candidate is found in that pass — this is
-a different, already-bounded shape than `RGA`'s own previously-flagged
-unbounded-loop risk (`docs/release/POST_RELEASE_BACKLOG.md` item 4,
-which is specific to RGA's candidate sampling, not these three).
+the last draw was if no safe candidate is found in that pass. `RGA`'s
+own sampling loop had no bound: on a plane with fewer than
+`rga_set_size` safe blocks it spun forever inside one event (the "RGA
+hang"). It now counts its candidates first: none defers GC, fewer than
+`rga_set_size` samples all of them without a draw, and otherwise it
+draws exactly as before (same RNG sequence, same victim); see the unit
+test `test_rga_bounded_victim_sample`.
 Comparative correctness, liveness, and performance testing for
 `GREEDY`/`RANDOM`/`RANDOM_P`/`RANDOM_PP`/`FIFO` is **explicitly
 deferred to the post-release backlog**, by release decision — do not
@@ -362,10 +359,10 @@ that direction's own byte/bandwidth/latency statistics); excluded from
 **Known limitations**: see `docs/SUPPORT_AND_LIMITATIONS.md` items 12-14
 — a deallocate racing GC's own movement of the same page is dropped, not
 deferred; a dirty `WRITE_CACHE` entry is not purged by a deallocate
-(silent no-op at the cache level); and whether an invalidated page
-correctly becomes GC-visible as invalid is not demonstrated end-to-end
-(a trace-driven workload in this build cannot currently drive the device
-to garbage collection at all, for reasons unrelated to TRIM itself).
+(silent no-op at the cache level). That a deallocated page is invalid to
+GC, so GC never copies it, is checked at runtime by `TRIM M` in
+`tests/storage/test_nvme_trim.py` (trace flow) and by
+`tests/storage/test_kvgen_trim_gc.py` (KvGen evictions).
 
 ---
 

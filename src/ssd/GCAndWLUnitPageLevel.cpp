@@ -191,8 +191,30 @@ namespace SSD_Components
 				}
 				case SSD_Components::GC_Block_Selection_Policy_Type::RGA:
 				{
+					/* The sampling loop needs rga_set_size distinct safe blocks and never ends
+					 * if the plane has fewer.  Count them first: with fewer, take them all;
+					 * with none, defer GC like the other policies. */
+					unsigned int population = 0;
+					for (flash_block_ID_type block_id = 0;
+						block_id < block_no_per_plane && population < rga_set_size; block_id++) {
+						if (pbke->Ongoing_erase_operations.find(block_id) == pbke->Ongoing_erase_operations.end()
+							&& isSafeGcWlCandidate(pbke, block_id)) {
+							population++;
+						}
+					}
+					if (population == 0) {
+						return;
+					}
 					std::set<flash_block_ID_type> random_set;
-					while (random_set.size() < rga_set_size) {
+					if (population < rga_set_size) {
+						for (flash_block_ID_type block_id = 0; block_id < block_no_per_plane; block_id++) {
+							if (pbke->Ongoing_erase_operations.find(block_id) == pbke->Ongoing_erase_operations.end()
+								&& isSafeGcWlCandidate(pbke, block_id)) {
+								random_set.insert(block_id);
+							}
+						}
+					}
+					while (random_set.size() < rga_set_size && population >= rga_set_size) {
 						flash_block_ID_type block_id = random_generator.UniformUint(0, block_no_per_plane - 1);
 						if (pbke->Ongoing_erase_operations.find(block_id) == pbke->Ongoing_erase_operations.end()
 							&& isSafeGcWlCandidate(pbke, block_id)) 

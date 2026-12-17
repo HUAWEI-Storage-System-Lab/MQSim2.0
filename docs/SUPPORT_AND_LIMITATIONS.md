@@ -67,12 +67,12 @@ one — this table is explicit about where the tested envelope ends.
 | One-shot (full-sequence) programming | `test_n45_prepared_oneshot_retry`, `test_q07_oneshot_seal_accounting` | 50/50 + 74/74 PASS |
 | One-shot programming (diagnostic statistics) | `test_q12_one_shot_program_commands` | 23/23 PASS — item 5 below (resolved: a stale pinned test expectation, not an accounting defect) |
 | pSLC capacity, fold-back, and endurance | `test_pslc_e2e_correctness` (includes endurance-enforcement and idle-fold-invariance cases), `test_pslc_config_validation` | 103/103 + 51/51 PASS |
-| Native GC / RGA | `test_gc_copies_per_ruh`, `test_gc_determinism`, `test_n44_gc_wl_erase_bookkeeping`, `test_n50_gc_barrier_overfull_drain`, plus the unit suite's `test_gc_overfull_resurrection`/`test_rga_fallback_victim_selection` | 46/46, PASS, 22/22, 67/67 PASS |
+| Native GC / RGA | `test_gc_copies_per_ruh`, `test_gc_determinism`, `test_n44_gc_wl_erase_bookkeeping`, `test_n50_gc_barrier_overfull_drain`, plus the unit suite's `test_gc_overfull_resurrection`/`test_rga_fallback_victim_selection`/`test_rga_bounded_victim_sample` | 46/46, PASS, 22/22, 67/67 PASS |
 | ONFI Conventional (5.0/6.0 NV-LPDDR4) | `test_onfi_public_config` | 77/77 PASS |
 | ONFI SCA (Smart Command Addressing) | `test_sca_dispatch` | 124/124 PASS |
 | Multi-plane / multi-die parallelism | Exercised throughout nearly every fixture above (2-8 planes, 1-2 dies) | PASS |
-| KV workloads (KvGen/KvSession) | `tests/kv/run_tests.py` | 112/117 PASS — 5 pre-existing, root-caused FAILs (two digest-drift, three reused-prefix/other); see items 2-3 below |
-| MoE workloads | `tests/moe/run_tests.py` | 232/243 PASS — 11 pre-existing FAILs, same root causes as KV |
+| KV workloads (KvGen/KvSession) | `tests/kv/run_tests.py` | 143 PASS, 0 FAIL, 7 SKIP (including the `KvGen clock` engine-clock checks); see items 2-3 below |
+| MoE workloads | `tests/moe/run_tests.py` | 243 PASS, 0 FAIL, 3 SKIP; see item 2 below |
 | Linked + compile-only unit tests | `tests/unit`, full `-k` run | 86/87 PASS — 1 known, non-functional FAIL (padding-byte comparison); see item 1 below |
 | Build-system self-tests | `tests/build/test_header_dependency_tracking.py`, `test_build_directory_ordering.py`, `test_no_uninitialized_reads.py` | PASS |
 | Build-system self-tests | `tests/build/test_initializer_order.py` | FAIL — pre-existing, unrelated; see item 4 below |
@@ -140,49 +140,39 @@ silent omission.
   the proposed fix (value-initialize or compare named fields instead of
   raw bytes) remains cosmetic test-code cleanup, not a production concern.
 
-### 2. KV/MoE characterization-digest drift (two causes, same class)
+### 2. KV/MoE characterization-digest drift — RESOLVED (baselines re-recorded)
 
-- **Scope**: `kv.kvgen.result_xml_sha256`, `kv.kvsession.result_xml_sha256`,
-  `moe.characterization.two_layers.steps_csv_sha256`, plus 4 digests in
-  `kv.fast_gate.py` (`kvsession.physical_digest`, `kvgen.physical_digest`,
-  `kvgen.result_xml_sha256`, `moe.tiny.physical_digest`).
-- **Impact**: none functionally. Every named field (bytes transferred,
-  commands, request counts, GPU-scheduler figures) is byte-identical to
-  the recorded baseline; only the whole-document/whole-config hash
-  differs.
-- **Cause**: (a) the TSU reentrant-seal ownership fix intentionally
-  changed one-shot program/seal timing, shifting result-document bytes
-  without changing any functional field; (b) the DPU/HostFTL execution
-  model's first slice added two new, always-emitted (default `0`)
-  attributes (`DPU_Core_Count`, `DPU_Processing_Time_Per_Fragment_ns`) to
-  every physical-configuration digest, including configurations that
-  never touch DPU/Split-FTL.
-- **Reproduce**: `tests/kv/fast_gate.py`.
-- **Workaround**: treat these specific digests as known-stale; do not
-  treat a mismatch on exactly these fields as a new regression.
-- **Why not blocking**: needs a deliberate, scoped baseline-refresh
-  decision (re-recording exactly these digests), not a release-blocking
-  functional defect. Not refreshed in this release by explicit choice:
-  the digest shift is a byte-level side effect of an intentional
-  correctness fix, not evidence of a new problem.
+- **Scope**: the KvGen and KVSession result-XML digests, the MoE
+  `two_layers` steps-CSV digest, and the physical-configuration digests
+  the KV/MoE baselines record.
+- **Was**: stale after intentional changes (the TSU reentrant-seal
+  ownership fix's timing change, and new device parameters that every
+  physical-configuration digest includes); every functional field matched.
+- **Resolution**: re-recorded. The reasons and the old and new values are in
+  `tests/kv/baselines/kvgen_baseline_provenance.md`,
+  `tests/kv/baselines/kvsession_baseline_provenance.md` and
+  `tests/moe/baselines/moe_baseline_provenance.md`.
 
-### 3. KvGen reused-prefix fixture reports zero restore reads
+### 3. KvGen reused-prefix fixture reports zero restore reads — RESOLVED (two causes, both fixed)
 
 - **Scope**: `KvGen B/C/E: a reused prefix produces restore reads`
   (`tests/kv/run_tests.py`).
-- **Impact**: the fixture (`kvgen_xml(limit=60)`'s prefix-reuse scenario)
-  reports `Read_Request_Count=0`, `Write_Request_Count=202608`, where the
-  test expects `reads > 0`.
-- **Reproduce**: confirmed byte-for-byte identical on an unmodified
-  baseline that predates the DPU/HostFTL execution model entirely — i.e.
-  **not** caused by that model or any later change; the fixture uses
-  `StorageType=SingleSSD`, which never constructs any DPU/Split-FTL
-  component.
-- **Workaround**: none; root cause (why a 60-step trace slice produces no
-  restore reads) not yet investigated.
-- **Why not blocking**: pre-existing, reproduced identically on a much
-  earlier baseline; not introduced by, and not in scope for, any change
-  in this release's own qualification chain.
+- **Was**: the fixture reported `Read_Request_Count=0` where the test
+  expects `reads > 0`.
+- **Cause 1, the KvGen engine ran ahead of simulated time.**
+  `IOFlowKvGen::step()` advanced the engine on every wake-up, so lookups
+  could run before the device had completed the writes due earlier; under
+  the default `ON_COMPLETION` visibility those blocks counted as misses.
+  The engine is now stepped only once its next event is due. Covered by
+  the `KvGen clock` cases in `tests/kv/run_tests.py`.
+- **Cause 2, evicted chunks were never deallocated.** The flow counted the
+  engine's deallocates but did not issue them, so the device kept every
+  evicted chunk valid and GC copied it. This fixture's device fell far
+  behind the trace (writes completed up to ~56,000 s after their stamped
+  time), so no reused block had finished writing when it was looked up.
+  With deallocates issued (`Trim_On_Evict`, default `true`) the writes
+  complete at most ~1.6 s late and the run makes 576 restore reads;
+  with `Trim_On_Evict=false` it still makes 0.
 
 ### 4. `SCAChannelArbiter` constructor initializer-list order
 
@@ -360,7 +350,7 @@ compatibility risk, and not re-opened without new evidence:
   ordinary upstream GC/scheduling changes between measurements, not two
   different phenomena). The "finite-trace capacity limit" framing here
   (an empty event queue, no reachable garbage) and item 11's "generator
-  never issues real TRIM, so no page is ever genuinely overwritten"
+  issued no TRIM, so no page was ever genuinely overwritten"
   framing are two descriptions of that one mechanism, not competing
   explanations.
 
@@ -436,8 +426,8 @@ compatibility risk, and not re-opened without new evidence:
   quiescent stall (564 of 9360 requests permanently incomplete).
 - **Root cause**: genuine, correctly-detected resource exhaustion, not a
   GC/CMT-sharing/mapping/scheduling defect. The experimental KV
-  workload generator (`IOFlowKvGen`) never issues a real TRIM command
-  (`src/host/IOFlows/IOFlowKvGen.cpp` hardcodes `Trim_Issued=0`), and
+  workload generator (`IOFlowKvGen`) then issued no TRIM commands
+  (see the update below), and
   its block allocator (`src/kvgen/allocator.cpp`) only permits
   address-space reuse once a free-space reserve threshold is crossed —
   never reached at this fixture's scale. With no logical page ever
@@ -468,6 +458,13 @@ compatibility risk, and not re-opened without new evidence:
   fixture. This is disclosed here as an outstanding characteristic of
   the experimental AI-workload generator, not as a resolved defect of
   it.
+- **Update: the TRIM half is fixed.** `IOFlowKvGen` now submits
+  every engine `DEALLOCATE` (one per evicted extent, `Trim_On_Evict`,
+  default `true`) as real NVMe deallocates, split at 65,535 sectors, so an
+  evicted chunk becomes invalid in the FTL when it is evicted rather than
+  when its logical space is next rewritten. The reserve-gated reuse in
+  `BlockAllocator` is unchanged, and `Trim_On_Evict=false` restores the
+  stall described above.
 - **Reproduce**: `python3 tests/storage/test_p5_preconditioning_correctness.py
   --binary ./MQSim` (19/19 PASS).
 - **Same underlying fixture and mechanism as item 8 above**: see item 8's
@@ -554,16 +551,15 @@ compatibility risk, and not re-opened without new evidence:
   reading and rewriting a deallocated address, the first/last addressable
   LBA, a range ending one sector past the end, a zero-length range, and
   exactly-once completion.
-- **Evidence gap, not a known failure**: whether an invalidated physical
-  page correctly becomes GC-visible as invalid is not demonstrated
-  end-to-end — the blocker is upstream of TRIM (a trace-driven workload
-  in this build cannot drive the device to garbage collection at all,
-  for reasons unrelated to TRIM). What is established is mechanical:
-  `InvalidateLpa` reaches GC through the exact same
-  `block_manager->InvalidatePage(addr)` call an ordinary overwrite
-  makes, so a deallocated page and an overwritten one are
-  indistinguishable to the block manager's own invalid-page accounting.
-  This is a code-supported argument, not a runtime-confirmed result.
+- **GC visibility is demonstrated at runtime.** That a deallocated page
+  is invalid to garbage collection is checked by two runtime tests. `TRIM M` in
+  `tests/storage/test_nvme_trim.py` runs a trace-flow GC differential
+  (GC copies strictly less after the deallocate, and zero pages once the
+  whole long-lived set is deallocated). `tests/storage/test_kvgen_trim_gc.py`
+  does the same along the KvGen eviction path: a run that writes about
+  three times the device's physical pages completes with GC running and
+  copying zero pages (WAF 1.000), while the same run with
+  `Trim_On_Evict=false` finds no reclaimable block and stalls.
 - **`Average_Page_Movement_For_GC` is emitted as `nan` when no GC ran.**
   `FTL::ReportResultsInXML` divides page movements by
   `Total_gc_executions` without guarding zero. Pre-existing,
